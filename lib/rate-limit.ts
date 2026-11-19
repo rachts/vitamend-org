@@ -16,6 +16,21 @@ export interface RateLimitResult {
   reset: number;
 }
 
+export function getClientIp(req: Request): string {
+  const vercel = req.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim();
+  if (vercel) return vercel;
+
+  const realIp = req.headers.get("x-real-ip")?.trim();
+  if (realIp) return realIp;
+
+  const xff = req.headers.get("x-forwarded-for")?.split(",").map((s) => s.trim()).filter(Boolean);
+  if (xff && xff.length > 0) {
+    return xff[xff.length - 1];
+  }
+
+  return "unknown";
+}
+
 // A fixed one-minute window. The legacy third argument is accepted but ignored;
 // it has never implemented token-bucket refill semantics.
 export async function checkRateLimit(req: Request, capacity = 100, _legacyRefillRate?: number): Promise<RateLimitResult> {
@@ -23,8 +38,7 @@ export async function checkRateLimit(req: Request, capacity = 100, _legacyRefill
   const reset = (Math.floor(now / WINDOW_MS) + 1) * WINDOW_MS;
   const denied = { success: false, allowed: false, remaining: 0, reset };
   if (!Number.isSafeInteger(capacity) || capacity < 1) return denied;
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim()
-    || req.headers.get("x-real-ip") || "unknown";
+  const ip = getClientIp(req);
   // Isolate endpoints and limits so a permissive endpoint cannot consume or
   // bypass the stricter authentication quota.
   const key = `rate-limit:${new URL(req.url).pathname}:${capacity}:${ip}:${Math.floor(now / WINDOW_MS)}`;
