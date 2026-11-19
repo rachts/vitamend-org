@@ -54,7 +54,7 @@ yarn-error.log*
 .cache/
 
 # Credentials & secrets
-/.opencode/omnirush/inbox/
+.opencode/
 ocr-service/gcp-credentials.json
 
 # Reports
