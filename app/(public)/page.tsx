@@ -19,6 +19,7 @@ export default async function HomePage() {
     const [meds, vols, dists] = await Promise.all([
       Medicine.countDocuments({ status: { $in: ["approved", "distributed"] }, isDemo: { $ne: true } }),
       User.countDocuments({ role: "volunteer", isDemo: { $ne: true } }),
+      // Authoritative source of truth: Distribution tracks completed deliveries with full audit trail.
       Distribution.countDocuments({ status: "delivered", isDemo: { $ne: true } }),
     ]);
     medicinesCount = meds;

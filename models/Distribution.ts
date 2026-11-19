@@ -1,3 +1,16 @@
+/**
+ * SOURCE OF TRUTH: Distribution
+ *
+ * This model is the authoritative source of truth for all outbound shipments,
+ * clinic deliveries, and allocated medicine distributions. Each record tracks
+ * the complete audit trail: recipient details, quantity, delivery proof,
+ * handler identities, and status transitions (pending -> in_transit -> delivered).
+ *
+ * When calculating delivered shipment counts (e.g. homepage metrics),
+ * always query Distribution with { status: "delivered" } rather than Inventory.
+ * Inventory reflects physical warehouse stock and storage location.
+ */
+
 import mongoose, { Document, Schema, Model } from "mongoose";
 
 export const DistributionRecipient = ["hospital", "ngo", "community_center", "beneficiary"] as const;

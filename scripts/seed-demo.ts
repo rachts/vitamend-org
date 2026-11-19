@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import { Medicine } from '../models/Medicine';
 import { Inventory } from '../models/Inventory';
+import { Distribution } from '../models/Distribution';
 import { VerificationLog } from '../models/VerificationLog';
 import User from '../models/User';
 import * as dotenv from 'dotenv';
@@ -175,11 +176,11 @@ async function seedDemoData() {
 
       // Add to Inventory if approved or distributed
       if (['approved', 'distributed'].includes(data.status)) {
-        await Inventory.create({
+        const inv = await Inventory.create({
           medicineId: med._id.toString(),
           name: med.name,
           genericName: med.genericName,
-          quantity: med.quantity,
+          quantity: data.status === 'distributed' ? 0 : med.quantity,
           batchNumber: med.batchNumber,
           expiryDate: med.expiryDate,
           manufacturer: med.manufacturer,
@@ -188,6 +189,22 @@ async function seedDemoData() {
           donationId: med._id.toString(),
           isDemo: true,
         });
+
+        // Ensure Distribution record exists for distributed items to maintain source-of-truth consistency
+        if (data.status === 'distributed') {
+          await Distribution.create({
+            inventoryId: inv._id.toString(),
+            recipientType: 'hospital',
+            recipientName: 'AIIMS, New Delhi',
+            quantity: med.quantity,
+            status: 'delivered',
+            distributedBy: admin._id.toString(),
+            distributedAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 5),
+            deliveryProof: 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=800',
+            notes: 'Delivered directly to hospital central pharmacy.',
+            isDemo: true,
+          });
+        }
       }
     }
 
