@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
+import bcrypt from "bcryptjs";
 
 const mocks = vi.hoisted(() => ({
   connect: vi.fn(), findOne: vi.fn(), create: vi.fn(), limit: vi.fn(), nextAuth: vi.fn(),
@@ -18,6 +19,16 @@ import { POST as login } from "@/app/api/auth/login/route";
 const request = (path: string, payload: unknown) => new NextRequest(`https://vitamend.in/api/auth/${path}`, {
   method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload),
 });
+
+let cachedAuthorize: ((credentials: Record<string, unknown>, req: Request) => Promise<unknown>) | undefined;
+async function getAuthorize(): Promise<(credentials: Record<string, unknown>, req: Request) => Promise<unknown>> {
+  if (!cachedAuthorize) {
+    mocks.nextAuth.mockReturnValue({});
+    await import("@/lib/auth");
+    cachedAuthorize = mocks.nextAuth.mock.calls[0][0].providers[0].authorize;
+  }
+  return cachedAuthorize!;
+}
 
 describe("authentication routes", () => {
   beforeEach(() => {
@@ -80,9 +91,7 @@ describe("authentication routes", () => {
   });
 
   it("normalizes credentials and does not hit the database when login is limited", async () => {
-    mocks.nextAuth.mockReturnValue({});
-    await import("@/lib/auth");
-    const authorize = mocks.nextAuth.mock.calls[0][0].providers[0].authorize;
+    const authorize = await getAuthorize();
     const user = { _id: { toString: () => "user-1" }, email: "donor@example.com", role: "ngo", name: "Donor", matchPassword: vi.fn().mockResolvedValue(true) };
     mocks.findOne.mockReturnValue({ select: vi.fn().mockResolvedValue(user) });
     expect(await authorize({ email: " DONOR@Example.COM ", password: "password8" }, request("callback/credentials", {}))).toMatchObject({ id: "user-1", role: "ngo" });
@@ -92,5 +101,70 @@ describe("authentication routes", () => {
     expect(await authorize({ email: "donor@example.com", password: "password8" }, request("callback/credentials", {}))).toBeNull();
     expect(mocks.findOne).not.toHaveBeenCalled();
     expect(await authorize({ email: {}, password: "password8" }, request("callback/credentials", {}))).toBeNull();
+  });
+
+  it("returns generic 201 response when user already exists without leaking existence or credentials", async () => {
+    const existingUser = {
+      _id: "existing-1",
+      email: "existing@example.com",
+      role: "admin",
+      name: "Existing Admin",
+      save: vi.fn(),
+    };
+    mocks.findOne.mockResolvedValue(existingUser);
+    const compareSpy = vi.spyOn(bcrypt, "compare");
+
+    const response = await register(
+      request("register", {
+        name: "Test User",
+        email: "existing@example.com",
+        password: "password8",
+      })
+    );
+
+    expect(response.status).toBe(201);
+    const body = await response.json();
+    expect(body.success).toBe(true);
+    expect(body.message).toBe(
+      "If an account with that email does not exist, a verification email has been sent. Please check your inbox."
+    );
+    expect(body.data).toEqual({ email: "existing@example.com" });
+    expect(body.data.id).toBeUndefined();
+    expect(body.data.role).toBeUndefined();
+    expect(mocks.create).not.toHaveBeenCalled();
+    expect(compareSpy).toHaveBeenCalledWith("password8", expect.any(String));
+  });
+
+  it("invokes bcrypt.compare on authorize() when user does not exist to equalize timing", async () => {
+    const authorize = await getAuthorize();
+    const compareSpy = vi.spyOn(bcrypt, "compare");
+
+    mocks.findOne.mockReturnValue({ select: vi.fn().mockResolvedValue(null) });
+    const result = await authorize(
+      { email: "nonexistent@example.com", password: "password8" },
+      request("callback/credentials", {})
+    );
+
+    expect(result).toBeNull();
+    expect(compareSpy).toHaveBeenCalledWith("password8", expect.any(String));
+  });
+
+  it("prevents auto-signin as existing user when registering with existing email", async () => {
+    const authorize = await getAuthorize();
+
+    const existingUser = {
+      _id: { toString: () => "existing-1" },
+      email: "victim@example.com",
+      role: "admin",
+      name: "Victim Admin",
+      matchPassword: vi.fn().mockResolvedValue(false), // attacker's guessed password does not match
+    };
+    mocks.findOne.mockReturnValue({ select: vi.fn().mockResolvedValue(existingUser) });
+
+    const authResult = await authorize(
+      { email: "victim@example.com", password: "attacker-password-123" },
+      request("callback/credentials", {})
+    );
+    expect(authResult).toBeNull();
   });
 });

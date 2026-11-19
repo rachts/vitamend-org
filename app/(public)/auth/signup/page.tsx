@@ -68,7 +68,7 @@ export default function SignUp() {
 
       toast({
         title: "Account Registered",
-        description: "Your account has been created. Signing you in...",
+        description: data.message || "Your account has been created. Signing you in...",
       })
       
       await signIn("credentials", {

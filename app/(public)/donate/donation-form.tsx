@@ -212,7 +212,10 @@ export default function DonationForm() {
         setSubmittedDonationId(result.donationId)
         setVerificationStatus(result.status || "under_review")
       } else {
-        throw new Error(result.error || "Failed to submit donation")
+        const message = Array.isArray(result.details) && result.details[0]?.message
+          ? result.details[0].message
+          : (result.error || "Failed to submit donation");
+        throw new Error(message);
       }
     } catch (err: unknown) {
       toast({
