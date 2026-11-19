@@ -17,6 +17,21 @@ describe("authentication policy", () => {
     }
   });
 
+  it("decouples canonical role values from UI labels while maintaining legacy fallbacks", () => {
+    // Canonical inputs submitted by modern clients and forms
+    expect(normalizeUserRole("donor")).toBe("donor");
+    expect(normalizeUserRole("recipient")).toBe("recipient");
+    expect(normalizeUserRole("ngo")).toBe("ngo");
+
+    // Legacy display strings submitted by older clients or integrations
+    expect(normalizeUserRole("Donate Medicines")).toBe("donor");
+    expect(normalizeUserRole("Receive Medicines")).toBe("recipient");
+    expect(normalizeUserRole("Volunteer")).toBe("volunteer");
+
+    // Rejection / safe fallback for unmapped labels
+    expect(normalizeUserRole("Unknown Role Label")).toBe("user");
+  });
+
   it("only permits local callback destinations", () => {
     const base = "https://vitamend.in";
     expect(safeCallbackUrl("/inventory?filter=pending#item", base)).toBe("/inventory?filter=pending#item");
