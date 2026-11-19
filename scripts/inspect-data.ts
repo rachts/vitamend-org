@@ -160,15 +160,19 @@ ${statusRows || "| *No records found* | 0 |"}
 }
 
 async function main() {
-  const mongoUri = process.env.MONGODB_URI;
+  // Prefer a dedicated read-only connection for inspection scripts.
+  // Falls back to MONGODB_URI if MONGODB_URI_READ_ONLY is not set.
+  const mongoUri = process.env.MONGODB_URI_READ_ONLY || process.env.MONGODB_URI;
   if (!mongoUri) {
     console.error("❌ Error: MONGODB_URI environment variable is not defined.");
-    console.error("Please provide MONGODB_URI in .env.local or via your shell environment.");
+    console.error("Please provide MONGODB_URI_READ_ONLY or MONGODB_URI in .env.local or via your shell environment.");
     process.exit(1);
   }
 
   try {
-    await mongoose.connect(mongoUri);
+    await mongoose.connect(mongoUri, {
+      dbName: process.env.MONGODB_DB_NAME || "vitamend",
+    });
     const report = await inspectDatabase();
     console.log(formatReportMarkdown(report));
     await mongoose.disconnect();
