@@ -4,9 +4,11 @@ const { generate, find, update, record } = vi.hoisted(() => {
   process.env.GEMINI_API_KEY = "test-key";
   return { generate: vi.fn(), find: vi.fn(), update: vi.fn(), record: vi.fn() };
 });
-vi.mock("@google/generative-ai", () => ({ GoogleGenerativeAI: vi.fn().mockImplementation(() => ({
-  getGenerativeModel: () => ({ generateContent: generate }),
-})) }));
+vi.mock("@google/generative-ai", () => ({ GoogleGenerativeAI: vi.fn().mockImplementation(function() {
+  return {
+    getGenerativeModel: () => ({ generateContent: generate }),
+  };
+}) }));
 vi.mock("@/models/Medicine", () => ({ Medicine: {
   findById: () => ({ select: find }),
   find: () => ({ select: () => ({ limit: () => ({ lean: async () => [] }) }) }),
