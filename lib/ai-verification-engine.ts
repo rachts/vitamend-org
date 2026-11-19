@@ -20,6 +20,44 @@ interface DBCheckResult {
   isDuplicate: boolean;
   isExpired: boolean | undefined;
   duplicateMatches: number;
+  isBatchUnreadable?: boolean;
+}
+
+/**
+ * Two-row rolling Levenshtein distance implementation.
+ * Allocates O(min(|s|, |t|)) space using two 1D rows instead of a full 2D matrix.
+ */
+export function rollingLevenshteinDistance(s: string, t: string): number {
+  if (!s.length) return t.length;
+  if (!t.length) return s.length;
+
+  // Optimize row length to the shorter string
+  const str1 = s.length <= t.length ? s : t;
+  const str2 = s.length <= t.length ? t : s;
+
+  let prevRow = new Array<number>(str1.length + 1);
+  let currRow = new Array<number>(str1.length + 1);
+
+  for (let j = 0; j <= str1.length; j++) {
+    prevRow[j] = j;
+  }
+
+  for (let i = 1; i <= str2.length; i++) {
+    currRow[0] = i;
+    for (let j = 1; j <= str1.length; j++) {
+      const cost = str1[j - 1] === str2[i - 1] ? 0 : 1;
+      currRow[j] = Math.min(
+        prevRow[j] + 1,       // deletion
+        currRow[j - 1] + 1,   // insertion
+        prevRow[j - 1] + cost // substitution
+      );
+    }
+    const temp = prevRow;
+    prevRow = currRow;
+    currRow = temp;
+  }
+
+  return prevRow[str1.length];
 }
 
 interface DecisionResult {
@@ -148,45 +186,49 @@ export async function runVerificationPipeline(medicineId: string, base64Images?:
       const thirtyDaysAgo = new Date();
       thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
 
-      // Fetch all recent medicines to perform Levenshtein distance check in-memory
-      const recentMeds = await Medicine.find({
-        _id: { $ne: medicineId },
-        createdAt: { $gte: thirtyDaysAgo },
-        status: { $in: ["pending", "under_review", "approved"] },
-      }).select("name batchNumber").limit(500).lean();
-
-      const levenshteinDistance = (s: string, t: string) => {
-        if (!s.length) return t.length;
-        if (!t.length) return s.length;
-        const arr = [];
-        for (let i = 0; i <= t.length; i++) {
-          arr[i] = [i];
-          for (let j = 1; j <= s.length; j++) {
-            arr[i][j] =
-              i === 0
-                ? j
-                : Math.min(
-                    arr[i - 1][j] + 1,
-                    arr[i][j - 1] + 1,
-                    arr[i - 1][j - 1] + (s[j - 1] === t[i - 1] ? 0 : 1)
-                  );
-          }
-        }
-        return arr[t.length][s.length];
-      };
-
-      const threshold = 3; // Max distance to be considered a duplicate
-      const targetName = (ocrResult.name || "").toLowerCase();
-      const targetBatch = (ocrResult.batchNumber || "").toLowerCase();
+      const targetName = (ocrResult.name || "").trim().toLowerCase();
+      const targetBatch = (ocrResult.batchNumber || "").trim();
+      const isBatchUnreadable = !targetBatch;
 
       let duplicates = 0;
-      for (const m of recentMeds) {
-        const nameDist = levenshteinDistance(m.name.toLowerCase(), targetName);
-        const batchDist = levenshteinDistance((m.batchNumber || "").toLowerCase(), targetBatch);
-        const maxLen = Math.max(m.name.length, targetName.length);
-        const isSimilar = nameDist <= threshold || (maxLen > 5 && nameDist / maxLen < 0.2);
-        if (targetName && targetBatch && m.batchNumber && isSimilar && batchDist <= threshold) {
-          duplicates++;
+
+      // Query exact batchNumber matches first using the additive batchNumber index
+      if (targetBatch) {
+        const batchMatches = await Medicine.find({
+          _id: { $ne: medicineId },
+          batchNumber: targetBatch,
+          createdAt: { $gte: thirtyDaysAgo },
+          status: { $in: ["pending", "under_review", "approved"] },
+        }).select("name batchNumber").lean();
+
+        for (const m of batchMatches) {
+          const nameDist = rollingLevenshteinDistance(m.name.toLowerCase(), targetName);
+          const maxLen = Math.max(m.name.length, targetName.length);
+          const isNameSimilar = nameDist <= 3 || (maxLen > 5 && nameDist / maxLen < 0.2);
+          if (isNameSimilar) {
+            duplicates++;
+          }
+        }
+      }
+
+      // If targetName is present and no exact batch match was found, check candidate matches with rolling Levenshtein
+      if (duplicates === 0 && targetName.length >= 3 && targetBatch) {
+        const candidates = await Medicine.find({
+          _id: { $ne: medicineId },
+          createdAt: { $gte: thirtyDaysAgo },
+          status: { $in: ["pending", "under_review", "approved"] },
+        }).select("name batchNumber").lean();
+
+        const threshold = 3;
+        for (const m of candidates) {
+          if (!m.batchNumber) continue;
+          const nameDist = rollingLevenshteinDistance(m.name.toLowerCase(), targetName);
+          const batchDist = rollingLevenshteinDistance(m.batchNumber.toLowerCase(), targetBatch.toLowerCase());
+          const maxLen = Math.max(m.name.length, targetName.length);
+          const isNameSimilar = nameDist <= threshold || (maxLen > 5 && nameDist / maxLen < 0.2);
+          if (isNameSimilar && batchDist <= threshold) {
+            duplicates++;
+          }
         }
       }
 
@@ -196,9 +238,10 @@ export async function runVerificationPipeline(medicineId: string, base64Images?:
         isExpired,
         isDuplicate,
         duplicateMatches: duplicates,
+        isBatchUnreadable,
       };
 
-      const status = isExpired || isDuplicate ? "warning" : "success";
+      const status = isExpired || isDuplicate || isBatchUnreadable ? "warning" : "success";
       await logStage("db_check", status, dbCheckResult);
     } catch (e: unknown) {
       const msg = e instanceof Error ? e.message : "Unknown error";
@@ -218,6 +261,7 @@ export async function runVerificationPipeline(medicineId: string, base64Images?:
       if (aiCheckResult.isTampered) reasoning += "AI flagged possible packaging tampering. ";
       if (aiCheckResult.isRecalled) reasoning += "AI flagged a possible recall concern; authoritative lookup required. ";
       if (dbCheckResult.isExpired) reasoning += "Transcribed expiry appears to have passed. ";
+      if (dbCheckResult.isBatchUnreadable) reasoning += "Batch number unreadable from packaging; manual verification required. ";
       
       if (dbCheckResult.isDuplicate) {
         finalConfidence = Math.max(0, finalConfidence - 20); // Minor penalty

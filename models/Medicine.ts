@@ -79,5 +79,6 @@ const MedicineSchema = new Schema<IMedicine>(
 
 MedicineSchema.index({ donorId: 1, status: 1 });
 MedicineSchema.index({ status: 1, createdAt: -1 });
+MedicineSchema.index({ batchNumber: 1, createdAt: -1 });
 
 export const Medicine = (mongoose.models.Medicine as Model<IMedicine>) || mongoose.model<IMedicine>("Medicine", MedicineSchema);
