@@ -53,5 +53,6 @@ export default auth(function middleware(req) {
 });
 
 export const config = {
+  // Escaped dots ensure pseudo-asset paths like /admin/xyzpng cannot bypass middleware
   matcher: ["/api/:path*", "/((?!api/|_next/|favicon\\.ico|sitemap\\.xml|robots\\.txt|.*\\.(?:png|jpg|jpeg|gif|svg|webp|avif|ico|css|js|map|woff|woff2|ttf|pdf|webmanifest)$).*)"],
 };

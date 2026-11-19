@@ -45,4 +45,21 @@ describe("middleware authentication boundaries", () => {
     expect(pageMatcher.test("/icons/logo.svg")).toBe(false);
     expect(pageMatcher.test("/dashboard")).toBe(true);
   });
+
+  it("escapes asset extension dot so pseudo-asset paths are protected", () => {
+    const pageMatcher = new RegExp(`^${config.matcher[1]}$`);
+    // Protected route paths with extensions glued without a literal dot must match and NOT skip middleware
+    expect(pageMatcher.test("/admin/xyzpng")).toBe(true);
+    expect(pageMatcher.test("/settings/profilejpg")).toBe(true);
+    expect(pageMatcher.test("/dashboard/areportpdf")).toBe(true);
+
+    // Unauthenticated requests are treated as protected and redirected
+    expect(run("/admin/xyzpng").headers.get("location")).toContain("/auth/signin");
+    expect(run("/settings/profilejpg").headers.get("location")).toContain("/auth/signin");
+    expect(run("/dashboard/areportpdf").headers.get("location")).toContain("/auth/signin");
+
+    // Real static assets with literal dot boundary must correctly skip middleware
+    expect(pageMatcher.test("/logo.png")).toBe(false);
+    expect(pageMatcher.test("/favicon.ico")).toBe(false);
+  });
 });
