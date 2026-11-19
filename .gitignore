@@ -9,7 +9,7 @@
 /.next-dev/
 /out/
 /build
-.dist/
+/dist/
 
 # Testing
 /coverage
@@ -40,13 +40,13 @@ yarn-error.log*
 .env.development.local
 .env.test.local
 .env.production.local
+.env*.local
 
 # Vercel
 .vercel
 
 # TypeScript
 *.tsbuildinfo
-next-env.d.ts
 
 # Build caches
 .eslintcache
@@ -62,5 +62,3 @@ eslint-report.json
 
 # Google Search Console verification files
 public/google*.html
-.next-dev/
-.env*

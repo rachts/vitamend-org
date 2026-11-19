@@ -41,12 +41,12 @@ VitaMend closes this gap through a four-stage pipeline:
 
 ## Tech Stack
 
-- **Framework** — Next.js 15 (App Router, Server Components)
+- **Framework** — Next.js 16 (App Router, Server Components)
 - **Language** — TypeScript
 - **Styling** — Tailwind CSS
 - **Database** — MongoDB Atlas via Mongoose
 - **Auth** — Auth.js v5 (Credentials, JWT, RBAC)
-- **AI / OCR** — Google Gemini 2.5 Flash Vision (configurable via `GEMINI_MODEL`)
+- **AI / OCR** — Google Gemini Flash Lite (default: `gemini-flash-lite-latest`, configurable via `GEMINI_MODEL`). In production, pinning `GEMINI_MODEL` to an exact pinned version is recommended to avoid silent model drift.
 - **Rate Limiting** — Upstash Redis
 - **Validation** — Zod on all API inputs
 
@@ -189,6 +189,7 @@ ALLOWED_ORIGINS=https://vitamend.in
 - [x] Real-time surplus inventory registry
 - [x] Cryptographic verification ledger
 - [x] PWA manifest & offline support
+- [ ] Pharmacist credential verification & admin approval queue (CDSCO license number, state council, and ID proof verification before review privileges are granted)
 - [ ] SMS/email notifications for clinic allocations
 - [ ] Distribution tracking & patient-treatment metrics
 - [ ] Multi-language support (Hindi, Tamil, Bengali)
@@ -218,7 +219,7 @@ Distributed under the MIT License. See [`LICENSE`](LICENSE) for details.
 
 ## Contact
 
-**Rachit Tiwari** — [@rachts](https://github.com/rachts) — vitamend.org@gmail.com
+**Rachit Tiwari** — [@rachts](https://github.com/rachts) — contact@vitamend.in
 
 - Repository: [github.com/rachts/vitamend-org](https://github.com/rachts/vitamend-org)
 - Live site: [vitamend-ngo.vercel.app](https://vitamend-ngo.vercel.app)

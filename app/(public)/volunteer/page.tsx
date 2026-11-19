@@ -34,6 +34,10 @@ export default function VolunteerPage() {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
+  // TODO (Fix S Architecture): Add pharmacist license verification fields (licenseNumber, stateCouncil,
+  // registrationYear, idProofUrl). Medical volunteer applications must enter a manual admin approval
+  // queue (/admin/volunteers) before review privileges are granted. Public submission must never grant
+  // volunteer or admin roles directly.
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (submitting) return;
