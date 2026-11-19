@@ -62,3 +62,5 @@ eslint-report.json
 
 # Google Search Console verification files
 public/google*.html
+.next-dev/
+.env*

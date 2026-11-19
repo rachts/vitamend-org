@@ -9,6 +9,7 @@
     "lint": "eslint app components lib types next.config.mjs middleware.ts auth.ts auth.config.ts",
     "lint:fix": "eslint app components lib types next.config.mjs middleware.ts auth.ts auth.config.ts --fix",
     "type-check": "tsc --noEmit",
+    "verify": "npm run lint && npm run type-check && next build",
     "test": "vitest run",
     "test:watch": "vitest",
     "clean": "rm -rf .next .next-dev out node_modules/.cache"
