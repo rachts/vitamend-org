@@ -259,7 +259,12 @@ export async function runVerificationPipeline(medicineId: string, base64Images?:
       $set: { status: "under_review", verificationResult: med.verificationResult },
     });
 
-    await notifyReviewers(med._id.toString(), med.name);
+    // Notify reviewers asynchronously without failing the verification pipeline on email outage
+    try {
+      await notifyReviewers(med._id.toString(), med.name);
+    } catch (notifyErr) {
+      console.warn("Reviewer notification failed (non-fatal, verification outcome preserved):", notifyErr);
+    }
 
     return { success: true, decision: decisionResult.decision, logs };
 

@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { generate, find, update, record } = vi.hoisted(() => {
+const { generate, find, update, record, notify } = vi.hoisted(() => {
   process.env.GEMINI_API_KEY = "test-key";
-  return { generate: vi.fn(), find: vi.fn(), update: vi.fn(), record: vi.fn() };
+  return { generate: vi.fn(), find: vi.fn(), update: vi.fn(), record: vi.fn(), notify: vi.fn() };
 });
 vi.mock("@google/generative-ai", () => ({ GoogleGenerativeAI: vi.fn().mockImplementation(function() {
   return {
@@ -15,7 +15,7 @@ vi.mock("@/models/Medicine", () => ({ Medicine: {
   updateOne: update,
 } }));
 vi.mock("@/models/VerificationLog", () => ({ VerificationLog: { create: record } }));
-vi.mock("../lib/notifications", () => ({ notifyReviewers: vi.fn() }));
+vi.mock("../lib/notifications", () => ({ notifyReviewers: notify }));
 import { runVerificationPipeline } from "../lib/ai-verification-engine";
 
 const evidence = [{ data: "/9j/AA==", mimeType: "image/jpeg" }];
@@ -53,5 +53,16 @@ describe("donation analysis requires human review", () => {
     generate.mockRejectedValueOnce(new Error("Unavailable"));
     expect((await runVerificationPipeline("123")).success).toBe(false);
     expect(update).toHaveBeenCalledWith({ _id: "123", status: { $in: ["pending", "under_review"] } }, { $set: { status: "under_review" } });
+  });
+
+  it("does not fail verification when reviewer notification fails", async () => {
+    generate.mockResolvedValueOnce(response({ name: "OCR name", expiryDate: "2030-01-01", confidence: 99 }))
+      .mockResolvedValueOnce(response({ isTampered: false, tamperConfidence: 99, isRecalled: false, recallReason: null, aiReasoning: "Photo only" }));
+    notify.mockRejectedValueOnce(new Error("Resend email delivery failure"));
+
+    const result = await runVerificationPipeline("123");
+    expect(result.success).toBe(true);
+    expect(result.decision).toBe("under_review");
+    expect(notify).toHaveBeenCalledWith("123", "Donor name");
   });
 });
