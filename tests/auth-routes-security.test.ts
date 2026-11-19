@@ -12,6 +12,7 @@ vi.mock("next-auth/providers/credentials", () => ({ default: (options: unknown) 
 
 import { POST as register } from "@/app/api/auth/register/route";
 import { POST as reset } from "@/app/api/auth/reset-password/route";
+import { POST as forgotPassword } from "@/app/api/auth/forgot-password/route";
 import { POST as login } from "@/app/api/auth/login/route";
 
 const request = (path: string, payload: unknown) => new NextRequest(`https://vitamend.in/api/auth/${path}`, {
@@ -59,6 +60,16 @@ describe("authentication routes", () => {
     expect(mocks.findOne.mock.calls[0][0].resetPasswordToken).not.toBe("a".repeat(64));
     expect(user).toMatchObject({ password: "password8", resetPasswordToken: undefined, resetPasswordExpires: undefined });
     expect(user.save).toHaveBeenCalledOnce();
+  });
+
+  it("generates and stores a SHA-256 hashed reset token on forgot-password request", async () => {
+    const user = { email: "donor@example.com", save: vi.fn(), resetPasswordToken: "", resetPasswordExpires: null };
+    mocks.findOne.mockResolvedValue(user);
+    const response = await forgotPassword(request("forgot-password", { email: "donor@example.com" }));
+    expect(response.status).toBe(200);
+    expect(user.save).toHaveBeenCalledOnce();
+    expect(user.resetPasswordToken).toMatch(/^[a-f0-9]{64}$/);
+    expect(user.resetPasswordExpires).toBeInstanceOf(Date);
   });
 
   it("blocks registration on rate-limit denial and keeps deprecated login closed", async () => {

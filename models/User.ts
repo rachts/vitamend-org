@@ -33,7 +33,8 @@ const userSchema = new mongoose.Schema<IUser>(
     },
     phone: { type: String },
     address: { type: String },
-    resetPasswordToken: { type: String },
+    // Stores SHA-256 hash of reset token; raw token is only sent to the user via email
+    resetPasswordToken: { type: String, index: true },
     resetPasswordExpires: { type: Date },
   },
   { timestamps: true }
