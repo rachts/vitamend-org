@@ -9,11 +9,22 @@ function escapeXml(value: string): string {
   return value.replace(/[<>&'\"]/g, (char) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[char] || char));
 }
 
-function validTwilioSignature(req: Request, fields: Record<string, string>): boolean {
+export function getPublicUrl(req: Request): string {
+  const forwardedProto = req.headers.get('x-forwarded-proto') || 'https';
+  const forwardedHost = req.headers.get('x-forwarded-host') || req.headers.get('host');
+  if (forwardedHost) {
+    const parsed = new URL(req.url);
+    return `${forwardedProto}://${forwardedHost}${parsed.pathname}${parsed.search}`;
+  }
+  return req.url;
+}
+
+export function validTwilioSignature(req: Request, fields: Record<string, string>): boolean {
   const authToken = process.env.TWILIO_AUTH_TOKEN;
   const signature = req.headers.get('x-twilio-signature');
   if (!authToken || !signature) return process.env.NODE_ENV !== 'production';
-  const data = Object.keys(fields).sort().reduce((result, key) => result + key + fields[key], new URL(req.url).toString());
+  const publicUrl = getPublicUrl(req);
+  const data = Object.keys(fields).sort().reduce((result, key) => result + key + fields[key], publicUrl);
   const expected = crypto.createHmac('sha1', authToken).update(data).digest('base64');
   const actual = Buffer.from(signature);
   const expectedBuffer = Buffer.from(expected);

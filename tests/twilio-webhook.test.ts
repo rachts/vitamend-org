@@ -22,7 +22,8 @@ vi.mock("@/models/Medicine", () => ({
   },
 }));
 
-import { POST } from "@/app/api/webhooks/twilio/route";
+import { POST, getPublicUrl, validTwilioSignature } from "@/app/api/webhooks/twilio/route";
+import crypto from "crypto";
 
 function makeTwilioRequest(fields: Record<string, string>): Request {
   const body = new URLSearchParams();
@@ -151,6 +152,59 @@ describe("Twilio webhook orphan record prevention", () => {
       );
     } finally {
       global.fetch = originalFetch;
+    }
+  });
+});
+
+describe("Twilio signature validation and public host reconstruction", () => {
+  it("reconstructs the public URL from x-forwarded headers behind reverse proxies", () => {
+    const req = new Request("http://10.0.0.1:3000/api/webhooks/twilio?foo=bar", {
+      headers: {
+        "x-forwarded-proto": "https",
+        "x-forwarded-host": "vitamend.in",
+      },
+    });
+    expect(getPublicUrl(req)).toBe("https://vitamend.in/api/webhooks/twilio?foo=bar");
+  });
+
+  it("verifies Twilio signature using the reconstructed public URL", () => {
+    const token = "mock_twilio_secret_token_12345";
+    process.env.TWILIO_AUTH_TOKEN = token;
+
+    try {
+      const publicUrl = "https://vitamend.in/api/webhooks/twilio";
+      const fields: Record<string, string> = {
+        AccountSid: "AC123",
+        Body: "Hello",
+        From: "+1234567890",
+      };
+
+      // Construct expected signature with reconstructed public URL
+      const data = Object.keys(fields).sort().reduce((acc, k) => acc + k + fields[k], publicUrl);
+      const signature = crypto.createHmac("sha1", token).update(data).digest("base64");
+
+      // Incoming request from Vercel internal host
+      const req = new Request("http://127.0.0.1:3000/api/webhooks/twilio", {
+        headers: {
+          "x-forwarded-proto": "https",
+          "x-forwarded-host": "vitamend.in",
+          "x-twilio-signature": signature,
+        },
+      });
+
+      expect(validTwilioSignature(req, fields)).toBe(true);
+
+      // Wrong signature fails
+      const badReq = new Request("http://127.0.0.1:3000/api/webhooks/twilio", {
+        headers: {
+          "x-forwarded-proto": "https",
+          "x-forwarded-host": "vitamend.in",
+          "x-twilio-signature": Buffer.from("wrong-signature").toString("base64"),
+        },
+      });
+      expect(validTwilioSignature(badReq, fields)).toBe(false);
+    } finally {
+      delete process.env.TWILIO_AUTH_TOKEN;
     }
   });
 });
