@@ -3,7 +3,7 @@ import { VerificationLog } from "@/models/VerificationLog";
 import { Medicine } from "@/models/Medicine";
 import { notifyReviewers } from "./notifications";
 import { z } from "zod";
-import { packagingImageSchema, parseDonationExpiry } from "./donation-contract";
+import { packagingImageSchema, parseDonationExpiry, MIN_SHELF_LIFE_DAYS } from "./donation-contract";
 
 const apiKey = process.env.GOOGLE_GENERATIVE_AI_API_KEY || process.env.GEMINI_API_KEY || "";
 const genAI = new GoogleGenerativeAI(apiKey);
@@ -142,7 +142,7 @@ export async function runVerificationPipeline(medicineId: string, base64Images?:
     let dbCheckResult: DBCheckResult;
     try {
       const parsedExpiry = ocrResult.expiryDate ? parseDonationExpiry(ocrResult.expiryDate) : null;
-      const isExpired = parsedExpiry ? parsedExpiry < new Date() : undefined;
+      const isExpired = parsedExpiry ? (parsedExpiry.getTime() - Date.now() < MIN_SHELF_LIFE_DAYS * 86_400_000) : undefined;
 
       // Check Duplicates in last 30 days
       const thirtyDaysAgo = new Date();
