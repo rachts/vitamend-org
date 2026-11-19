@@ -34,6 +34,7 @@ export interface IMedicine extends Document {
   };
   reviewNotes?: string;
   reviewedBy?: string;
+  isDemo?: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -71,6 +72,7 @@ const MedicineSchema = new Schema<IMedicine>(
     },
     reviewNotes: { type: String },
     reviewedBy: { type: String },
+    isDemo: { type: Boolean, default: false, index: true },
   },
   { timestamps: true }
 );

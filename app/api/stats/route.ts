@@ -16,12 +16,12 @@ export async function GET() {
       volunteers,
        clinics
     ] = await Promise.all([
-       Medicine.aggregate<{ total: number }>([{ $group: { _id: null, total: { $sum: "$quantity" } } }]),
-      Medicine.countDocuments({ status: { $in: ["approved", "distributed", "disposed"] } }),
-      Medicine.countDocuments({ status: "rejected" }),
-       Distribution.aggregate<{ total: number }>([{ $match: { status: "delivered" } }, { $group: { _id: null, total: { $sum: "$quantity" } } }]),
-      User.countDocuments({ role: "volunteer" }),
-       Distribution.distinct("recipientId", { status: "delivered", recipientType: "hospital", recipientId: { $exists: true, $nin: [null, ""] } })
+       Medicine.aggregate<{ total: number }>([{ $match: { isDemo: { $ne: true } } }, { $group: { _id: null, total: { $sum: "$quantity" } } }]),
+      Medicine.countDocuments({ status: { $in: ["approved", "distributed", "disposed"] }, isDemo: { $ne: true } }),
+      Medicine.countDocuments({ status: "rejected", isDemo: { $ne: true } }),
+       Distribution.aggregate<{ total: number }>([{ $match: { status: "delivered", isDemo: { $ne: true } } }, { $group: { _id: null, total: { $sum: "$quantity" } } }]),
+      User.countDocuments({ role: "volunteer", isDemo: { $ne: true } }),
+       Distribution.distinct("recipientId", { status: "delivered", recipientType: "hospital", recipientId: { $exists: true, $nin: [null, ""] }, isDemo: { $ne: true } })
     ]);
 
     // Track actual patients treated via Distribution model, or omit if not tracked

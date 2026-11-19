@@ -168,11 +168,13 @@ async function main() {
     console.error("Please provide MONGODB_URI_READ_ONLY or MONGODB_URI in .env.local or via your shell environment.");
     process.exit(1);
   }
+  console.log("🔍 Connecting to:", mongoUri.substring(0, 50) + "...");
 
   try {
     await mongoose.connect(mongoUri, {
       dbName: process.env.MONGODB_DB_NAME || "vitamend",
     });
+    console.log(`Connected to host: ${mongoose.connection.host}, database: ${mongoose.connection.name}`);
     const report = await inspectDatabase();
     console.log(formatReportMarkdown(report));
     await mongoose.disconnect();

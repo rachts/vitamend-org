@@ -10,6 +10,7 @@ export interface IUser extends Document {
   address?: string;
   resetPasswordToken?: string;
   resetPasswordExpires?: Date;
+  isDemo?: boolean;
   createdAt: Date;
   updatedAt: Date;
   matchPassword(enteredPassword: string): Promise<boolean>;
@@ -36,6 +37,7 @@ const userSchema = new mongoose.Schema<IUser>(
     // Stores SHA-256 hash of reset token; raw token is only sent to the user via email
     resetPasswordToken: { type: String, index: true },
     resetPasswordExpires: { type: Date },
+    isDemo: { type: Boolean, default: false, index: true },
   },
   { timestamps: true }
 );

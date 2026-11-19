@@ -14,19 +14,20 @@ export async function getTransparencyMetrics(): Promise<TransparencyMetrics> {
 
   const [medicineTotals, distributionTotals, clinics, monthlyCollected, monthlyDistributed] = await Promise.all([
     Medicine.aggregate<{ _id: string; total: number }>([
+      { $match: { isDemo: { $ne: true } } },
       { $group: { _id: "$status", total: { $sum: "$quantity" } } },
     ]),
     Distribution.aggregate<{ _id: string; total: number }>([
-      { $match: { status: "delivered" } },
+      { $match: { status: "delivered", isDemo: { $ne: true } } },
       { $group: { _id: "$status", total: { $sum: "$quantity" } } },
     ]),
-    Distribution.distinct("recipientId", { status: "delivered", recipientType: "hospital", recipientId: { $exists: true, $nin: [null, ""] } }),
+    Distribution.distinct("recipientId", { status: "delivered", recipientType: "hospital", recipientId: { $exists: true, $nin: [null, ""] }, isDemo: { $ne: true } }),
     Medicine.aggregate<{ _id: number; total: number }>([
-      { $match: { createdAt: { $gte: startOfYear, $lt: endOfYear } } },
+      { $match: { createdAt: { $gte: startOfYear, $lt: endOfYear }, isDemo: { $ne: true } } },
       { $group: { _id: { $month: "$createdAt" }, total: { $sum: "$quantity" } } },
     ]),
     Distribution.aggregate<{ _id: number; total: number }>([
-      { $match: { status: "delivered", distributedAt: { $gte: startOfYear, $lt: endOfYear } } },
+      { $match: { status: "delivered", distributedAt: { $gte: startOfYear, $lt: endOfYear }, isDemo: { $ne: true } } },
       { $group: { _id: { $month: "$distributedAt" }, total: { $sum: "$quantity" } } },
     ]),
   ]);

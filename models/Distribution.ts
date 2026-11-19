@@ -14,6 +14,7 @@ export interface IDistribution extends Document {
   distributedAt?: Date;
   deliveryProof?: string;
   notes?: string;
+  isDemo?: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -30,6 +31,7 @@ const DistributionSchema = new Schema<IDistribution>(
     distributedAt: { type: Date },
     deliveryProof: { type: String },
     notes: { type: String },
+    isDemo: { type: Boolean, default: false, index: true },
   },
   { timestamps: true }
 );

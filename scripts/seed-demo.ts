@@ -51,6 +51,7 @@ async function seedDemoData() {
         email: 'pharmacist@vitamend.org',
         password: 'password123',
         role: 'admin',
+        isDemo: true,
       });
       console.log('Created demo admin user');
     }
@@ -62,6 +63,7 @@ async function seedDemoData() {
         email: 'donor@example.com',
         password: 'password123',
         role: 'donor',
+        isDemo: true,
       });
       console.log('Created demo donor user');
     }
@@ -142,6 +144,7 @@ async function seedDemoData() {
         reviewNotes: data.status === 'rejected' ? 'Item is past its expiration date.' : 
                      data.status === 'approved' || data.status === 'distributed' ? 'Verified by pharmacist against CDSCO database.' : '',
         reviewedBy: ['approved', 'rejected', 'distributed'].includes(data.status) ? admin._id.toString() : undefined,
+        isDemo: true,
       });
 
       // Add Verification Logs for the Ledger
@@ -153,6 +156,7 @@ async function seedDemoData() {
           status: 'success',
           details: { message: `Completed stage ${stages[i]} successfully.` },
           confidence: data.confidence - (i * 0.5),
+          isDemo: true,
           createdAt: new Date(Date.now() - (1000 * 60 * 60 * (24 - i))), // past few hours
         });
       }
@@ -164,6 +168,7 @@ async function seedDemoData() {
             status: data.status === 'rejected' ? 'failure' : 'success',
             details: { decision: data.status, notes: med.reviewNotes },
             confidence: 100,
+            isDemo: true,
             createdAt: new Date(Date.now() - (1000 * 60 * 30)),
           });
       }
@@ -181,6 +186,7 @@ async function seedDemoData() {
           location: data.status === 'distributed' ? 'Delivered to AIIMS, New Delhi' : 'Main Warehouse',
           status: data.status === 'distributed' ? 'distributed' : 'available',
           donationId: med._id.toString(),
+          isDemo: true,
         });
       }
     }

@@ -35,13 +35,14 @@ interface StoreItem {
   location: string;
   status: string;
   daysLeft: number;
+  isDemo?: boolean;
 }
 
 async function getStoreInventory(): Promise<StoreItem[]> {
   try {
     await connectMongoose();
-    const items = await Inventory.find({ status: "available" })
-      .select("medicineId name genericName category quantity batchNumber expiryDate manufacturer location status")
+    const items = await Inventory.find({ status: "available", isDemo: { $ne: true } })
+      .select("medicineId name genericName category quantity batchNumber expiryDate manufacturer location status isDemo")
       .sort({ expiryDate: 1 })
       .limit(50)
       .lean();
@@ -65,6 +66,7 @@ async function getStoreInventory(): Promise<StoreItem[]> {
         location: item.location || "Main Storage Hub",
         status: item.status,
         daysLeft,
+        isDemo: Boolean(item.isDemo),
       };
     });
   } catch (error) {
@@ -136,9 +138,16 @@ export default async function PublicStorePage() {
                   <div className="space-y-4">
                     {/* Header Badge */}
                     <div className="flex items-start justify-between gap-2">
-                      <span className="text-[10px] font-mono uppercase tracking-wider bg-[#F5F2EC] text-[#3E492B]/70 px-2.5 py-1 rounded border border-[#DDD8CF]">
-                        {item.category}
-                      </span>
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <span className="text-[10px] font-mono uppercase tracking-wider bg-[#F5F2EC] text-[#3E492B]/70 px-2.5 py-1 rounded border border-[#DDD8CF]">
+                          {item.category}
+                        </span>
+                        {item.isDemo && (
+                          <span className="inline-flex items-center text-[10px] font-semibold text-rose-800 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded uppercase tracking-wider">
+                            DEMO
+                          </span>
+                        )}
+                      </div>
                       {isExpiringSoon ? (
                         <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-full">
                           <AlertTriangle className="w-3 h-3 text-amber-600" /> EXPIRES SOON

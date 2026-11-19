@@ -8,14 +8,14 @@ export async function GET() {
   try {
     await connectMongoose();
     // Fetch last 10 verification logs to populate the ledger on initial load
-    const logs = await VerificationLog.find({})
+    const logs = await VerificationLog.find({ isDemo: { $ne: true } })
       .sort({ createdAt: -1 })
       .limit(10)
       .lean();
 
     const medIds = [...new Set(logs.map(l => l.medicineId).filter(Boolean))];
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const rawMedicines = (await (Medicine as any).find({ _id: { $in: medIds } }).select('name genericName status').lean()) as Array<{ _id: { toString: () => string }; name?: string }>;
+    const rawMedicines = (await (Medicine as any).find({ _id: { $in: medIds }, isDemo: { $ne: true } }).select('name genericName status').lean()) as Array<{ _id: { toString: () => string }; name?: string }>;
     const medMap = new Map<string, { name?: string }>(rawMedicines.map((m) => [m._id.toString(), m]));
 
     const formattedEvents = logs.map(log => {

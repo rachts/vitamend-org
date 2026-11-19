@@ -17,9 +17,9 @@ export default async function HomePage() {
   try {
     await connectMongoose();
     const [meds, vols, dists] = await Promise.all([
-      Medicine.countDocuments(),
-      User.countDocuments({ role: "volunteer" }),
-      Distribution.countDocuments({ status: "delivered" }),
+      Medicine.countDocuments({ isDemo: { $ne: true } }),
+      User.countDocuments({ role: "volunteer", isDemo: { $ne: true } }),
+      Distribution.countDocuments({ status: "delivered", isDemo: { $ne: true } }),
     ]);
     medicinesCount = meds;
     volunteersCount = vols;
