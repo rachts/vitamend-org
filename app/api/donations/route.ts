@@ -81,7 +81,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ success: true, donationId, status: "under_review" });
   } catch (error) {
     if (error instanceof z.ZodError) {
-      return NextResponse.json({ success: false, error: "Validation failed", details: error.errors }, { status: 400 });
+      return NextResponse.json({ success: false, error: "Validation failed", details: error.issues }, { status: 400 });
     }
     if (error instanceof SyntaxError) return NextResponse.json({ success: false, error: "Invalid JSON" }, { status: 400 });
     return NextResponse.json({ success: false, error: "Internal server error" }, { status: 500 });

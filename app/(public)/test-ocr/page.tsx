@@ -63,10 +63,55 @@ export default function TestOcrPage() {
 
   useEffect(() => () => { if (previewUrl) URL.revokeObjectURL(previewUrl) }, [previewUrl])
 
-  useEffect(() => () => {
-    const stream = videoRef.current?.srcObject as MediaStream | null
-    stream?.getTracks().forEach((track) => track.stop())
-  }, [])
+  useEffect(() => {
+    if (!cameraActive) return
+
+    let cancelled = false
+    let activeStream: MediaStream | null = null
+
+    async function initCamera() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "environment", width: { ideal: 1600 }, height: { ideal: 1200 } },
+        })
+
+        if (cancelled) {
+          stream.getTracks().forEach((track) => track.stop())
+          return
+        }
+
+        activeStream = stream
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream
+          await videoRef.current.play().catch(() => {})
+        }
+      } catch {
+        if (!cancelled) {
+          setCameraActive(false)
+          toast({
+            title: "Camera unavailable",
+            description: "Use the upload button or allow camera access in your browser.",
+            variant: "destructive",
+          })
+          cameraInputRef.current?.click()
+        }
+      }
+    }
+
+    void initCamera()
+
+    const videoElement = videoRef.current
+
+    return () => {
+      cancelled = true
+      if (activeStream) {
+        activeStream.getTracks().forEach((track) => track.stop())
+      }
+      const stream = videoElement?.srcObject as MediaStream | null
+      stream?.getTracks().forEach((track) => track.stop())
+      if (videoElement) videoElement.srcObject = null
+    }
+  }, [cameraActive, toast])
 
   const handleFileSelect = (file?: File) => {
     if (!file) return
@@ -108,22 +153,11 @@ export default function TestOcrPage() {
     }
   }
 
-  const startCamera = async () => {
-    try {
-      setCameraActive(true)
-      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment", width: { ideal: 1600 }, height: { ideal: 1200 } } })
-      if (videoRef.current) { videoRef.current.srcObject = stream; await videoRef.current.play() }
-    } catch {
-      setCameraActive(false)
-      toast({ title: "Camera unavailable", description: "Use the upload button or allow camera access in your browser.", variant: "destructive" })
-      cameraInputRef.current?.click()
-    }
+  const startCamera = () => {
+    setCameraActive(true)
   }
 
   const stopCamera = () => {
-    const stream = videoRef.current?.srcObject as MediaStream | null
-    stream?.getTracks().forEach((track) => track.stop())
-    if (videoRef.current) videoRef.current.srcObject = null
     setCameraActive(false)
   }
 
