@@ -1,6 +1,7 @@
 import { connectMongoose } from '@/lib/db';
-import { Medicine } from '@/models/Medicine';
+import { Medicine, type IMedicine } from '@/models/Medicine';
 import { runVerificationPipeline } from '@/lib/ai-verification-engine';
+import { parseDonationExpiry } from '@/lib/donation-contract';
 import crypto from 'crypto';
 import { rateLimit } from '@/lib/rate-limit';
 
@@ -64,29 +65,59 @@ export async function POST(req: Request) {
 
     await connectMongoose();
 
-    // Create a temporary medicine record
+    // Default safe future expiry (180 days), never new Date() (which immediately expires the medicine)
+    const futureExpiry = new Date(Date.now() + 180 * 86_400_000);
+
+    // Create a temporary intake record with clearly-flagged system donor identifier
     const med = await Medicine.create({
       donorId: "whatsapp_donor",
-      name: "Processing...",
+      name: "WhatsApp Intake (Pending)",
       status: "pending",
       quantity: 1,
-      expiryDate: new Date(),
-      // For Demo, default category
+      expiryDate: futureExpiry,
       category: "General",
+      packagingEvidence: [{ data: base64, mimeType: mediaContentType }],
     });
 
-    // Run verification pipeline (runs OCR and checks)
-    const result = await runVerificationPipeline(med._id.toString(), [{
-      data: base64,
-      mimeType: mediaContentType
-    }]);
+    let pipelineSuccess = false;
+    let updatedMed: IMedicine | null = null;
 
-    // Fetch the updated medicine to get OCR details
-    const updatedMed = await Medicine.findById(med._id);
+    try {
+      // Run verification pipeline (runs OCR and checks)
+      const result = await runVerificationPipeline(med._id.toString(), [{
+        data: base64,
+        mimeType: mediaContentType
+      }]);
+
+      if (!result.success) {
+        // Pipeline failed: delete orphan record to prevent polluting counts and duplicate checks
+        await Medicine.findByIdAndDelete(med._id);
+      } else {
+        pipelineSuccess = true;
+        updatedMed = await Medicine.findById(med._id);
+        const extracted = updatedMed?.verificationResult?.extractedData as { name?: string; expiryDate?: string } | undefined;
+        if (extracted?.name || extracted?.expiryDate) {
+          const parsedExpiry = extracted.expiryDate ? parseDonationExpiry(extracted.expiryDate) : null;
+          await Medicine.updateOne(
+            { _id: med._id },
+            {
+              $set: {
+                ...(extracted.name ? { name: extracted.name } : {}),
+                ...(parsedExpiry ? { expiryDate: parsedExpiry } : {}),
+              },
+            }
+          );
+          updatedMed = await Medicine.findById(med._id);
+        }
+      }
+    } catch (pipelineErr) {
+      console.error("Verification pipeline failed during Twilio processing:", pipelineErr);
+      await Medicine.findByIdAndDelete(med._id);
+    }
 
     let replyText = "";
 
-    if (result.success) {
+    if (pipelineSuccess) {
       replyText = `Medicine Under Review
 Medicine: ${updatedMed?.name || 'Unknown'}
 Automated assessment requires human review; it is not approval.
