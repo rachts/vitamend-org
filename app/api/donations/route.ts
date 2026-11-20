@@ -5,6 +5,7 @@ import connectMongoose from "@/lib/db";
 import { Medicine } from "@/models/Medicine";
 import { rateLimit } from "@/lib/rate-limit";
 import { donationSchema, MAX_DONATION_BODY_BYTES, parseDonationExpiry } from "@/lib/donation-contract";
+import { runVerificationPipeline } from "@/lib/ai-verification-engine";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -69,7 +70,6 @@ export async function POST(req: NextRequest) {
 
     // Await work within the request lifetime. Evidence remains persisted if analysis fails.
     if (body.base64Images && body.base64Images.length > 0) {
-      const { runVerificationPipeline } = await import("@/lib/ai-verification-engine");
       try {
         await runVerificationPipeline(donationId);
       } catch {
