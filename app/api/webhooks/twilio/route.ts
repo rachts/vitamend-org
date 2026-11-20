@@ -88,6 +88,7 @@ export async function POST(req: Request) {
       expiryDate: futureExpiry,
       category: "General",
       packagingEvidence: [{ data: base64, mimeType: mediaContentType }],
+      evidenceExpiresAt: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000),
     });
 
     let pipelineSuccess = false;

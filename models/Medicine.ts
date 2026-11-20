@@ -18,6 +18,7 @@ export interface IMedicine extends Document {
   donorAddress?: string;
   expiryLabel?: string;
   packagingEvidence?: { data: string; mimeType: string }[];
+  evidenceExpiresAt?: Date;
   quantity: number;
   expiryDate: Date;
   images: string[];
@@ -56,6 +57,7 @@ const MedicineSchema = new Schema<IMedicine>(
     donorAddress: { type: String },
     expiryLabel: { type: String },
     packagingEvidence: { type: [{ data: String, mimeType: String }], select: false },
+    evidenceExpiresAt: { type: Date, index: true },
     quantity: { type: Number, required: true, min: 1 },
     expiryDate: { type: Date, required: true },
     images: [{ type: String }],

@@ -109,6 +109,7 @@ export async function POST(req: Request) {
         medicine.status = decision;
         medicine.reviewNotes = notes;
         medicine.reviewedBy = session.user.id;
+        medicine.evidenceExpiresAt = new Date(Date.now() + 90 * 24 * 60 * 60 * 1000);
         await medicine.save({ session: dbSession });
         if (correctedData !== undefined) {
           await AILearningDataset.create([{ medicineId, originalPrediction, correctedPrediction: safeCorrections, correctionType: "classification", correctedBy: session.user.id }], { session: dbSession });

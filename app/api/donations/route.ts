@@ -60,6 +60,7 @@ export async function POST(req: NextRequest) {
       donorAddress: body.donorAddress,
       expiryLabel: body.expiryDate,
       packagingEvidence: body.base64Images || [],
+      evidenceExpiresAt: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000),
       quantity: body.quantity,
       expiryDate,
       images: body.images || [],
