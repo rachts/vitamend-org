@@ -58,3 +58,76 @@ export async function getTransparencyMetrics(): Promise<TransparencyMetrics> {
     lastUpdated: now.toISOString(),
   };
 }
+
+export function isAggregateLocation(location?: string | null): boolean {
+  if (!location) return false;
+  const trimmed = location.trim();
+  // If it has digits (house number, pin code, street number), or address keywords, it is not aggregate
+  if (/\d/.test(trimmed)) return false;
+  if (/flat|house|floor|street|road|lane|plot|block|building|apt|near|opp|behind/i.test(trimmed)) return false;
+  const parts = trimmed.split(",").map((p) => p.trim());
+  return parts.length >= 1 && parts.length <= 3 && parts.every((p) => p.length < 35);
+}
+
+export interface TransparencyRecordPayload {
+  id: string;
+  medicineName: string;
+  dosage: string | null;
+  batchNumber: string | null;
+  expiryDate: string | null;
+  manufacturer: string | null;
+  status: string;
+  donorName: string;
+  location: string | null;
+}
+
+export interface TransparencyRecordInput {
+  _id?: unknown;
+  id?: string;
+  name?: string;
+  medicineName?: string;
+  dosage?: string | null;
+  batchNumber?: string | null;
+  expiryDate?: Date | string | null;
+  manufacturer?: string | null;
+  status?: string;
+  donorId?: string | null;
+  donorName?: string | null;
+  donorAddress?: string | null;
+  location?: string | null;
+}
+
+export function formatTransparencyRecord(
+  medicine: TransparencyRecordInput,
+  caller?: { id?: string; role?: string } | null
+): TransparencyRecordPayload {
+  const isAdmin = caller?.role === "admin";
+  const isOwner = Boolean(caller?.id && medicine.donorId && String(medicine.donorId) === String(caller.id));
+  const isPrivileged = isAdmin || isOwner;
+
+  const rawLocation = (typeof medicine.location === "string" ? medicine.location : null) ||
+                      (typeof medicine.donorAddress === "string" ? medicine.donorAddress : null);
+  const safeLocation = isPrivileged
+    ? rawLocation
+    : (isAggregateLocation(rawLocation) ? rawLocation : null);
+
+  const safeDonorName = isPrivileged
+    ? ((typeof medicine.donorName === "string" ? medicine.donorName : null) || "Anonymous Donor")
+    : "Anonymous Donor";
+
+  const medName = typeof medicine.name === "string"
+    ? medicine.name
+    : (typeof medicine.medicineName === "string" ? medicine.medicineName : "");
+
+  return {
+    id: medicine._id ? String(medicine._id) : (typeof medicine.id === "string" ? medicine.id : ""),
+    medicineName: medName,
+    dosage: typeof medicine.dosage === "string" ? medicine.dosage : null,
+    batchNumber: typeof medicine.batchNumber === "string" ? medicine.batchNumber : null,
+    expiryDate: medicine.expiryDate ? new Date(medicine.expiryDate).toISOString() : null,
+    manufacturer: typeof medicine.manufacturer === "string" ? medicine.manufacturer : null,
+    status: typeof medicine.status === "string" ? medicine.status : "pending",
+    donorName: safeDonorName,
+    location: safeLocation,
+  };
+}

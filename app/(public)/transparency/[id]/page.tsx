@@ -1,9 +1,19 @@
 import React from "react";
+import type { Metadata } from "next";
+import { auth } from "@/auth";
 import connectMongoose from "@/lib/db";
 import { Medicine, IMedicine } from "@/models/Medicine";
 import { VerificationLog, IVerificationLog } from "@/models/VerificationLog";
+import { formatTransparencyRecord } from "@/lib/transparency";
 import { ShieldCheck, ShieldAlert, FileText, Search, Activity, UserCheck, PackageCheck, AlertTriangle } from "lucide-react";
 import Link from "next/link";
+
+export const metadata: Metadata = {
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -11,14 +21,16 @@ interface PageProps {
 
 export default async function TransparencyLedgerPage({ params }: PageProps) {
   await connectMongoose();
+  const session = await auth();
   
   const { id: medicineId } = await params;
-  const medicine = (await Medicine.findById(medicineId).lean()) as unknown as IMedicine | null;
+  const rawMedicine = (await Medicine.findById(medicineId).lean()) as unknown as IMedicine | null;
   const logs = (await VerificationLog.find({ medicineId }).sort({ createdAt: 1 }).lean()) as unknown as IVerificationLog[];
 
-  if (!medicine) {
+  if (!rawMedicine) {
     return (
       <div className="w-full min-h-[60vh] flex flex-col items-center justify-center p-6 text-center">
+        <meta name="robots" content="noindex" />
         <AlertTriangle className="w-16 h-16 text-error mb-4" />
         <h1 className="font-serif text-3xl text-on-surface mb-2">Record Not Found</h1>
         <p className="text-on-surface-variant max-w-md">
@@ -28,6 +40,8 @@ export default async function TransparencyLedgerPage({ params }: PageProps) {
       </div>
     );
   }
+
+  const record = formatTransparencyRecord(rawMedicine, session?.user);
 
   const getStageIcon = (stage: string) => {
     switch (stage) {
@@ -51,38 +65,47 @@ export default async function TransparencyLedgerPage({ params }: PageProps) {
 
   return (
     <div className="w-full max-w-4xl mx-auto py-16 px-6">
+      <meta name="robots" content="noindex" />
       <div className="mb-12 border-b border-outline-variant/30 pb-8">
         <div className="inline-flex items-center gap-2 px-3 py-1 bg-primary/10 text-primary rounded-full font-label-sm mb-4">
           <ShieldCheck className="w-4 h-4" />
           Public Ledger Record
         </div>
         <h1 className="font-serif text-4xl text-on-surface mb-2">
-          {medicine.name} {medicine.dosage ? `(${medicine.dosage})` : ""}
+          {rawMedicine.name} {rawMedicine.dosage ? `(${rawMedicine.dosage})` : ""}
         </h1>
         <p className="font-mono text-sm text-on-surface-variant mb-6">
-          ID: {medicine._id.toString()}
+          ID: {rawMedicine._id.toString()}
         </p>
         
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
           <div className="p-4 bg-surface-container-lowest rounded-md border border-outline-variant/30">
             <div className="text-xs text-on-surface-variant uppercase tracking-wider mb-1">Status</div>
             <div className="font-label-lg capitalize text-on-surface">
-              {medicine.status.replace("_", " ")}
+              {rawMedicine.status.replace("_", " ")}
             </div>
           </div>
           <div className="p-4 bg-surface-container-lowest rounded-md border border-outline-variant/30">
             <div className="text-xs text-on-surface-variant uppercase tracking-wider mb-1">Batch Number</div>
-            <div className="font-label-lg text-on-surface">{medicine.batchNumber || "Unknown"}</div>
+            <div className="font-label-lg text-on-surface">{rawMedicine.batchNumber || "Unknown"}</div>
           </div>
           <div className="p-4 bg-surface-container-lowest rounded-md border border-outline-variant/30">
             <div className="text-xs text-on-surface-variant uppercase tracking-wider mb-1">Expiry Date</div>
             <div className="font-label-lg text-on-surface">
-              {medicine.expiryDate ? new Date(medicine.expiryDate).toLocaleDateString() : "Unknown"}
+              {rawMedicine.expiryDate ? new Date(rawMedicine.expiryDate).toLocaleDateString() : "Unknown"}
             </div>
           </div>
           <div className="p-4 bg-surface-container-lowest rounded-md border border-outline-variant/30">
             <div className="text-xs text-on-surface-variant uppercase tracking-wider mb-1">Manufacturer</div>
-            <div className="font-label-lg text-on-surface">{medicine.manufacturer || "Unknown"}</div>
+            <div className="font-label-lg text-on-surface">{rawMedicine.manufacturer || "Unknown"}</div>
+          </div>
+          <div className="p-4 bg-surface-container-lowest rounded-md border border-outline-variant/30">
+            <div className="text-xs text-on-surface-variant uppercase tracking-wider mb-1">Donor</div>
+            <div className="font-label-lg text-on-surface">{record.donorName}</div>
+          </div>
+          <div className="p-4 bg-surface-container-lowest rounded-md border border-outline-variant/30">
+            <div className="text-xs text-on-surface-variant uppercase tracking-wider mb-1">Location</div>
+            <div className="font-label-lg text-on-surface">{record.location || "Confidential"}</div>
           </div>
         </div>
       </div>
