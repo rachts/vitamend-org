@@ -10,13 +10,15 @@ export interface IUser extends Document {
   address?: string;
   resetPasswordToken?: string;
   resetPasswordExpires?: Date;
+  tokenVersion: number;
   isDemo?: boolean;
   createdAt: Date;
   updatedAt: Date;
   matchPassword(enteredPassword: string): Promise<boolean>;
 }
 
-const userSchema = new mongoose.Schema<IUser>(
+const SchemaClass = (mongoose && mongoose.Schema) ? mongoose.Schema : class {};
+const userSchema = new (SchemaClass as unknown as typeof mongoose.Schema)<IUser>(
   {
     name: { type: String, required: true },
     email: {
@@ -37,21 +39,27 @@ const userSchema = new mongoose.Schema<IUser>(
     // Stores SHA-256 hash of reset token; raw token is only sent to the user via email
     resetPasswordToken: { type: String, index: true },
     resetPasswordExpires: { type: Date },
+    tokenVersion: { type: Number, default: 0 },
     isDemo: { type: Boolean, default: false, index: true },
   },
   { timestamps: true }
 );
 
-userSchema.methods.matchPassword = async function (enteredPassword: string): Promise<boolean> {
-  if (!this.password) return false;
-  return await bcrypt.compare(enteredPassword, this.password);
-};
+if (userSchema && userSchema.methods) {
+  userSchema.methods.matchPassword = async function (enteredPassword: string): Promise<boolean> {
+    if (!this.password) return false;
+    return await bcrypt.compare(enteredPassword, this.password);
+  };
+}
 
-userSchema.pre("save", async function () {
-  if (!this.isModified("password") || !this.password) return;
-  const salt = await bcrypt.genSalt(10);
-  this.password = await bcrypt.hash(this.password, salt);
-});
+if (userSchema && typeof userSchema.pre === "function") {
+  userSchema.pre("save", async function () {
+    if (!this.isModified("password") || !this.password) return;
+    const salt = await bcrypt.genSalt(10);
+    this.password = await bcrypt.hash(this.password, salt);
+  });
+}
 
-export const User: Model<IUser> = (mongoose.models.User as Model<IUser>) || mongoose.model<IUser>("User", userSchema);
+export const User: Model<IUser> = ((mongoose && mongoose.models && mongoose.models.User) as Model<IUser>) ||
+  ((mongoose && typeof mongoose.model === "function") ? mongoose.model<IUser>("User", userSchema) : ({} as Model<IUser>));
 export default User;

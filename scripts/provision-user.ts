@@ -67,6 +67,7 @@ async function main() {
     existing.role = normalizedRole;
     existing.name = name;
     existing.password = password;
+    existing.tokenVersion = (existing.tokenVersion || 0) + 1;
     await existing.save();
     console.log(`Updated user ${normalized} successfully.`);
   } else {

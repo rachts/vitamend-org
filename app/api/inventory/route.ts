@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
+import { requireRole } from "@/lib/authz";
 import connectMongoose from "@/lib/db";
 import { Inventory } from "@/models/Inventory";
 import { rateLimit } from "@/lib/rate-limit";
@@ -98,12 +99,12 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   try {
     if (!(await rateLimit(req, 30)).success) return NextResponse.json({ error: "Too many requests" }, { status: 429 });
-    const session = await auth();
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-    if (session.user.role !== "admin") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    const authz = await requireRole("admin");
+    if (!authz.ok) {
+      return NextResponse.json(
+        { error: authz.status === 401 ? "Unauthorized" : "Forbidden" },
+        { status: authz.status }
+      );
     }
 
     const body = await req.json().catch(() => null);
