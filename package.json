@@ -61,8 +61,10 @@
     "typescript": "^5.4.5",
     "vitest": "^4.0.0"
   },
+  "packageManager": "npm@10.9.2",
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=20.0.0",
+    "npm": ">=10 <12"
   },
   "overrides": {
     "react": "^19.0.0",
