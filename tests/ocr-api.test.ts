@@ -1,4 +1,14 @@
 import { describe, it, expect, vi } from "vitest";
+
+vi.mock("@/auth", () => ({ auth: vi.fn().mockResolvedValue(null) }));
+vi.mock("@/lib/rate-limit", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/rate-limit")>();
+  return {
+    ...actual,
+    checkQuotaRateLimit: vi.fn(async () => ({ success: true, allowed: true, remaining: 100, reset: 0 })),
+  };
+});
+
 import { POST } from "@/app/api/ocr/route";
 import { logger } from "@/lib/logger";
 import { SAMPLE_LABEL_AMOXICILLIN, SAMPLE_LABEL_BLURRY_SIMULATION } from "./fixtures/sample-labels";
@@ -16,7 +26,7 @@ describe("Next.js OCR API Route (/api/ocr)", () => {
       formData: async () => formData,
       url: "http://localhost:3000/api/ocr",
       method: "POST",
-      headers: new Headers(),
+      headers: new Headers({ referer: "http://localhost:3000/test-ocr" }),
     } as any;
 
     const res = await POST(req);
@@ -37,7 +47,7 @@ describe("Next.js OCR API Route (/api/ocr)", () => {
       formData: async () => emptyFormData,
       url: "http://localhost:3000/api/ocr",
       method: "POST",
-      headers: new Headers(),
+      headers: new Headers({ referer: "http://localhost:3000/test-ocr" }),
     } as any;
 
     const res = await POST(req);
@@ -56,7 +66,7 @@ describe("Next.js OCR API Route (/api/ocr)", () => {
       formData: async () => formData,
       url: "http://localhost:3000/api/ocr",
       method: "POST",
-      headers: new Headers(),
+      headers: new Headers({ referer: "http://localhost:3000/test-ocr" }),
     } as any;
 
     const res = await POST(req);
@@ -78,7 +88,7 @@ describe("Next.js OCR API Route (/api/ocr)", () => {
       formData: async () => formData,
       url: "http://localhost:3000/api/ocr",
       method: "POST",
-      headers: new Headers(),
+      headers: new Headers({ referer: "http://localhost:3000/test-ocr" }),
     } as any;
 
     const res = await POST(req);
@@ -93,7 +103,7 @@ describe("Next.js OCR API Route (/api/ocr)", () => {
     const formData = new FormData();
     formData.append("image", oversizedFile);
 
-    const req = { formData: async () => formData, url: "http://localhost:3000/api/ocr", method: "POST", headers: new Headers() } as any;
+    const req = { formData: async () => formData, url: "http://localhost:3000/api/ocr", method: "POST", headers: new Headers({ referer: "http://localhost:3000/test-ocr" }) } as any;
     const res = await POST(req);
     const json = await res.json();
 
@@ -112,7 +122,7 @@ describe("Next.js OCR API Route (/api/ocr)", () => {
       formData: async () => formData,
       url: "http://localhost:3000/api/ocr",
       method: "POST",
-      headers: new Headers(),
+      headers: new Headers({ referer: "http://localhost:3000/test-ocr" }),
     } as any;
 
     const res = await POST(req);
@@ -126,7 +136,7 @@ describe("Next.js OCR API Route (/api/ocr)", () => {
     const formData = new FormData();
     formData.append("image", "not-an-image");
 
-    const req = { formData: async () => formData, url: "http://localhost:3000/api/ocr", method: "POST", headers: new Headers() } as any;
+    const req = { formData: async () => formData, url: "http://localhost:3000/api/ocr", method: "POST", headers: new Headers({ referer: "http://localhost:3000/test-ocr" }) } as any;
     const res = await POST(req);
     const json = await res.json();
 
@@ -146,7 +156,7 @@ describe("Next.js OCR API Route (/api/ocr)", () => {
       formData: async () => formData,
       url: "http://localhost:3000/api/ocr",
       method: "POST",
-      headers: new Headers(),
+      headers: new Headers({ referer: "http://localhost:3000/test-ocr" }),
     } as any;
 
     await POST(req);

@@ -4,7 +4,8 @@ export const maxDuration = 60;
 
 import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { rateLimit } from "@/lib/rate-limit";
+import { auth } from "@/auth";
+import { rateLimit, checkQuotaRateLimit, getClientIp } from "@/lib/rate-limit";
 import { logger } from "@/lib/logger";
 import { extractMedicineInfo } from "@/lib/extractor";
 import { validateMedicineDetails } from "@/lib/validator";
@@ -16,6 +17,63 @@ const MAX_FILE_SIZE_BYTES = 4 * 1024 * 1024; // Leave room for multipart overhea
 
 export async function POST(req: NextRequest) {
   const startTime = Date.now();
+
+  // 1. Global Daily Cap check (default 500 scans/day, configurable via OCR_DAILY_CAP)
+  const globalCap = Number(process.env.OCR_DAILY_CAP || 500);
+  const todayKey = new Date().toISOString().slice(0, 10);
+  const globalLimit = await checkQuotaRateLimit(`ocr:global:${todayKey}`, globalCap, 86400);
+  if (!globalLimit.allowed) {
+    return NextResponse.json({
+      success: false,
+      error: "Daily global OCR quota exceeded. Please try again tomorrow.",
+      code: "OCR_GLOBAL_QUOTA_EXCEEDED",
+    }, { status: 503 });
+  }
+
+  // 2. Authentication and per-tier rate limiting
+  const session = await auth();
+  const isAnonymous = !session?.user;
+
+  if (isAnonymous) {
+    const url = new URL(req.url);
+    const referer = req.headers.get("referer") || "";
+    const isDemoOrTest = url.pathname.includes("/test-ocr") ||
+                         url.pathname.includes("/demo") ||
+                         referer.includes("/test-ocr") ||
+                         referer.includes("/demo");
+    if (!isDemoOrTest) {
+      return NextResponse.json({
+        success: false,
+        error: "Authentication required for OCR outside demo/test pages.",
+        code: "UNAUTHORIZED",
+      }, { status: 401 });
+    }
+
+    // Anonymous bucket: 5/hour per IP
+    const ip = getClientIp(req);
+    const currentHour = Math.floor(Date.now() / 3600000);
+    const anonLimit = await checkQuotaRateLimit(`ocr:anon:${ip}:${currentHour}`, 5, 3600);
+    if (!anonLimit.allowed) {
+      return NextResponse.json({
+        success: false,
+        error: "Anonymous OCR limit exceeded (5 requests/hour). Please sign in for higher limits.",
+        code: "RATE_LIMITED",
+      }, { status: 429 });
+    }
+  } else {
+    // Authenticated user bucket: 20/day per user, keyed sha256(email)
+    const email = session.user.email || session.user.id || "anonymous";
+    const emailHash = crypto.createHash("sha256").update(email.toLowerCase()).digest("hex");
+    const userLimit = await checkQuotaRateLimit(`ocr:user:${emailHash}:${todayKey}`, 20, 86400);
+    if (!userLimit.allowed) {
+      return NextResponse.json({
+        success: false,
+        error: "Daily user OCR quota exceeded (20 requests/day).",
+        code: "RATE_LIMITED",
+      }, { status: 429 });
+    }
+  }
+
   const limit = await rateLimit(req);
   if (!limit.success) {
     return NextResponse.json({ success: false, error: "Too many requests" }, { status: 429 });

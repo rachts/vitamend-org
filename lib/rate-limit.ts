@@ -29,6 +29,42 @@ export function getClientIp(req: Request): string {
   return "unknown";
 }
 
+export async function checkQuotaRateLimit(
+  key: string,
+  capacity: number,
+  windowSeconds: number
+): Promise<RateLimitResult> {
+  const now = Date.now();
+  const reset = now + windowSeconds * 1000;
+  const denied = { success: false, allowed: false, remaining: 0, reset };
+  if (!Number.isSafeInteger(capacity) || capacity < 1) return denied;
+
+  const configured = process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN;
+  let count: number;
+  if (!configured) {
+    if (process.env.NODE_ENV === "production") return denied;
+    for (const [entryKey, entry] of localWindows) {
+      if (entry.reset <= now) localWindows.delete(entryKey);
+    }
+    count = (localWindows.get(key)?.count ?? 0) + 1;
+    localWindows.set(key, { count, reset });
+  } else {
+    try {
+      redis ??= new Redis({
+        url: process.env.UPSTASH_REDIS_REST_URL!,
+        token: process.env.UPSTASH_REDIS_REST_TOKEN!,
+      });
+      const result = await redis.eval(incrementWindow, [key], [windowSeconds]);
+      if (typeof result !== "number" || !Number.isSafeInteger(result) || result < 1) return denied;
+      count = result;
+    } catch {
+      return denied;
+    }
+  }
+  const allowed = count <= capacity;
+  return { success: allowed, allowed, remaining: Math.max(0, capacity - count), reset };
+}
+
 // A fixed one-minute window. The legacy third argument is accepted but ignored;
 // it has never implemented token-bucket refill semantics.
 export async function checkRateLimit(req: Request, capacity = 100, _legacyRefillRate?: number): Promise<RateLimitResult> {
