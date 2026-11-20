@@ -142,6 +142,16 @@ async function main() {
     process.exit(1);
   }
 
+  if (apply) {
+    const allowNonLocal = process.argv.includes("--yes-i-mean-prod") || process.env.ALLOW_NON_LOCAL_WRITES === "1";
+    const isRemote = mongoUri.includes("mongodb+srv") || (!mongoUri.includes("localhost") && !mongoUri.includes("127.0.0.1"));
+    if (isRemote && !allowNonLocal) {
+      console.error("❌ Refusing to run write operations against non-localhost or remote MongoDB URI.");
+      console.error("To override this guard, pass --yes-i-mean-prod or set ALLOW_NON_LOCAL_WRITES=1.");
+      process.exit(1);
+    }
+  }
+
   console.log(`Connecting to MongoDB (${apply ? "APPLY / WRITE" : "DRY RUN / SAFE"})...`);
   await mongoose.connect(mongoUri);
 
