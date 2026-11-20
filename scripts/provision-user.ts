@@ -5,6 +5,7 @@ import path from "path";
 import fs from "fs";
 import User from "../models/User";
 import { normalizeEmail, normalizeUserRole } from "../lib/auth-policy";
+import { assertSafeWriteTarget } from "./seed-demo";
 
 // Load environment variables (.env.local first, fallback to .env)
 const envLocalPath = path.resolve(process.cwd(), ".env.local");
@@ -16,6 +17,11 @@ if (fs.existsSync(envLocalPath)) {
 
 /**
  * Admin provisioning script for privileged accounts (ngo, volunteer, admin).
+ *
+ * SECURITY NOTE: Requires shell access on the host and direct database connection
+ * credentials; this is not an HTTP security boundary. It is intended for bootstrap
+ * or CLI operator provisioning where direct host access is already assumed.
+ *
  * Usage:
  *   npx tsx scripts/provision-user.ts --email=user@example.com --name="Jane Doe" --role=volunteer --password="SecurePassword123!"
  */
@@ -48,6 +54,8 @@ async function main() {
     console.error("MONGODB_URI not found in environment");
     process.exit(1);
   }
+
+  assertSafeWriteTarget(mongoUri);
 
   await mongoose.connect(mongoUri);
   console.log("Connected to MongoDB.");

@@ -2,6 +2,7 @@ export const runtime = "nodejs";
 // Keep the OCR function alive long enough for an upstream vision request on Vercel.
 export const maxDuration = 60;
 
+import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { rateLimit } from "@/lib/rate-limit";
 import { logger } from "@/lib/logger";
@@ -66,11 +67,12 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(errorResponse, { status: 415 });
     }
 
-    logger.info(`Processing OCR request for file (${file.size} bytes, ${file.type})`);
-
     // Convert File to Buffer
     const arrayBuffer = await file.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
+    const bufferHash = crypto.createHash("sha256").update(buffer).digest("hex").slice(0, 16);
+
+    logger.info(`Processing OCR request for file (${file.size} bytes, sha256:${bufferHash})`);
 
     // Step 1: Send image buffer to Google Gemini OCR Engine with timeout
     let timeoutId: ReturnType<typeof setTimeout> | undefined;
