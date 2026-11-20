@@ -3,8 +3,9 @@ import { NextRequest } from "next/server";
 import bcrypt from "bcryptjs";
 
 const mocks = vi.hoisted(() => ({
-  connect: vi.fn(), findOne: vi.fn(), create: vi.fn(), limit: vi.fn(), nextAuth: vi.fn(),
+  connect: vi.fn(), findOne: vi.fn(), create: vi.fn(), limit: vi.fn(), auth: vi.fn(), nextAuth: vi.fn(),
 }));
+vi.mock("@/auth", () => ({ auth: mocks.auth }));
 vi.mock("@/lib/db", () => ({ default: mocks.connect }));
 vi.mock("@/models/User", () => ({ User: { findOne: mocks.findOne, create: mocks.create } }));
 vi.mock("@/lib/rate-limit", () => ({ rateLimit: mocks.limit, checkRateLimit: mocks.limit }));
@@ -39,7 +40,7 @@ describe("authentication routes", () => {
   });
 
   it("rejects public privileged roles before any database write", async () => {
-    for (const role of ["admin", "volunteer", "Volunteer"]) {
+    for (const role of ["admin", "volunteer", "Volunteer", "ngo"]) {
       const response = await register(request("register", { name: "Donor", email: "donor@example.com", password: "password8", role }));
       expect(response.status).toBe(400);
     }
@@ -109,6 +110,7 @@ describe("authentication routes", () => {
       email: "existing@example.com",
       role: "admin",
       name: "Existing Admin",
+      resetPasswordToken: "existing-token-hash",
       save: vi.fn(),
     };
     mocks.findOne.mockResolvedValue(existingUser);
@@ -132,7 +134,42 @@ describe("authentication routes", () => {
     expect(body.data.id).toBeUndefined();
     expect(body.data.role).toBeUndefined();
     expect(mocks.create).not.toHaveBeenCalled();
+    expect(existingUser.save).not.toHaveBeenCalled();
+    expect(existingUser.resetPasswordToken).toBe("existing-token-hash");
     expect(compareSpy).toHaveBeenCalledWith("password8", expect.any(String));
+  });
+
+  it("returns byte-identical responses for existing vs new email registrations", async () => {
+    const existingUser = {
+      _id: "existing-1",
+      email: "same@example.com",
+      role: "donor",
+      name: "Same User",
+      save: vi.fn(),
+    };
+    mocks.findOne.mockResolvedValueOnce(existingUser);
+    const existingRes = await register(
+      request("register", {
+        name: "Same User",
+        email: "same@example.com",
+        password: "password8",
+      })
+    );
+
+    mocks.findOne.mockResolvedValueOnce(null);
+    const newRes = await register(
+      request("register", {
+        name: "Same User",
+        email: "same@example.com",
+        password: "password8",
+      })
+    );
+
+    expect(existingRes.status).toBe(201);
+    expect(newRes.status).toBe(201);
+    const existingJson = await existingRes.json();
+    const newJson = await newRes.json();
+    expect(existingJson).toEqual(newJson);
   });
 
   it("invokes bcrypt.compare on authorize() when user does not exist to equalize timing", async () => {
