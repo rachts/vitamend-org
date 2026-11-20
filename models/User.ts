@@ -11,6 +11,7 @@ export interface IUser extends Document {
   resetPasswordToken?: string;
   resetPasswordExpires?: Date;
   tokenVersion: number;
+  deletedAt?: Date;
   isDemo?: boolean;
   createdAt: Date;
   updatedAt: Date;
@@ -40,6 +41,7 @@ const userSchema = new (SchemaClass as unknown as typeof mongoose.Schema)<IUser>
     resetPasswordToken: { type: String, index: true },
     resetPasswordExpires: { type: Date },
     tokenVersion: { type: Number, default: 0 },
+    deletedAt: { type: Date },
     isDemo: { type: Boolean, default: false, index: true },
   },
   { timestamps: true }

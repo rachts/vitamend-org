@@ -204,4 +204,25 @@ describe("authentication routes", () => {
     );
     expect(authResult).toBeNull();
   });
+
+  it("rejects login and runs dummy bcrypt compare when user has deletedAt set (M-16b)", async () => {
+    const authorize = await getAuthorize();
+    const compareSpy = vi.spyOn(bcrypt, "compare");
+
+    const deletedUser = {
+      _id: { toString: () => "deleted-user-1" },
+      email: "deleted@example.com",
+      role: "donor",
+      deletedAt: new Date(),
+    };
+    mocks.findOne.mockReturnValue({ select: vi.fn().mockResolvedValue(deletedUser) });
+
+    const authResult = await authorize(
+      { email: "deleted@example.com", password: "some-password" },
+      request("callback/credentials", {})
+    );
+
+    expect(authResult).toBeNull();
+    expect(compareSpy).toHaveBeenCalledWith("some-password", expect.any(String));
+  });
 });

@@ -53,6 +53,10 @@ export default function PrivacyPolicyPage() {
             <p>
               When you upload a medicine packaging photo, the image is transmitted securely to Google Gemini AI models for optical character recognition (OCR). The AI service extracts text including the drug name, expiration date, and batch number. These images are processed exclusively for text extraction and are never used to train external public models. Final distribution decisions are always verified by human personnel.
             </p>
+            {/* TODO: Legal review required for formal Gemini AI vision data retention terms and 90-day automated purge policy under Indian DPDP Act 2023 */}
+            <p className="mt-2 text-[#5C5545] text-xs sm:text-sm">
+              Packaging images submitted for verification are retained in secure storage for a maximum of 90 days following review verification, after which packaging evidence files are automatically purged by our automated retention cycle.
+            </p>
           </section>
 
           <section>
@@ -77,6 +81,9 @@ export default function PrivacyPolicyPage() {
             <h2 className="text-xl font-serif text-[#2C3320] mb-3">6. User Rights and Data Deletion</h2>
             <p>
               You have the right to review, update, or request deletion of your account and personal records at any time. To request data export or permanent account deletion, please email us directly. We will process your request within 30 business days, subject to mandatory statutory retention requirements for completed medicine transfer manifests.
+            </p>
+            <p className="mt-2 text-[#5C5545] text-xs sm:text-sm">
+              When an account is deleted, your personal profile information is scrubbed immediately, and your associated medicine donation records are permanently anonymized while preserving non-identifiable transfer records required for statutory pharmaceutical traceability.
             </p>
           </section>
 
