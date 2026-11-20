@@ -3,9 +3,19 @@ import connectMongoose from "@/lib/db";
 import { Medicine } from "@/models/Medicine";
 import { User } from "@/models/User";
 import { Distribution } from "@/models/Distribution";
+import { rateLimit } from "@/lib/rate-limit";
 
-export async function GET() {
+export const revalidate = 60;
+
+export async function GET(req?: Request) {
   try {
+    if (req) {
+      const limit = await rateLimit(req, 60, 1);
+      if (!limit.allowed) {
+        return NextResponse.json({ success: false, error: "Too many requests" }, { status: 429 });
+      }
+    }
+
     await connectMongoose();
 
     const [

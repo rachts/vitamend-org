@@ -37,7 +37,13 @@ const nextConfig = {
         ],
       },
       {
-        source: "/api/(.*)",
+        source: "/api/stats",
+        headers: [
+          { key: "Cache-Control", value: "public, s-maxage=60, stale-while-revalidate=120" },
+        ],
+      },
+      {
+        source: "/api/((?!stats).*)",
         headers: [
           { key: "Cache-Control", value: "no-store, max-age=0" },
         ],

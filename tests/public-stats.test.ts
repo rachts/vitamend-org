@@ -7,6 +7,11 @@ const mocks = vi.hoisted(() => ({
   distAggregate: vi.fn(),
   distDistinct: vi.fn(),
   userCount: vi.fn(),
+  rateLimit: vi.fn(),
+}));
+
+vi.mock("@/lib/rate-limit", () => ({
+  rateLimit: mocks.rateLimit,
 }));
 
 vi.mock("@/lib/db", () => ({ default: mocks.connect }));
@@ -74,5 +79,13 @@ describe("public stats API (/api/stats)", () => {
       "recipientId",
       expect.objectContaining({ isDemo: { $ne: true } })
     );
+  });
+
+  it("enforces rate-limiting of 60/min on public stats", async () => {
+    mocks.rateLimit.mockResolvedValue({ allowed: false });
+    const req = new Request("http://localhost/api/stats");
+    const response = await GET(req);
+    expect(response.status).toBe(429);
+    expect(mocks.connect).not.toHaveBeenCalled();
   });
 });
