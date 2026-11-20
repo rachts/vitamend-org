@@ -43,7 +43,7 @@ describe("fixed-window rate limiting", () => {
     expect((await rateLimit(request(), 2, 999)).remaining).toBe(1);
     expect((await rateLimit(2, 1)(request())).remaining).toBe(0);
     expect((await rateLimit(2, 999)(request())).allowed).toBe(false);
-    expect((await rateLimit(request("/api/upload"), 2)).remaining).toBe(1);
+    expect((await rateLimit(request("/api/test-path"), 2)).remaining).toBe(1);
     expect((await rateLimit(request())).remaining).toBe(99);
   });
 
