@@ -18,7 +18,9 @@ const nextConfig = {
   },
   output: "standalone",
   serverExternalPackages: ["mongoose", "bcryptjs"],
-  compiler: { removeConsole: process.env.NODE_ENV === "production" },
+  compiler: {
+    removeConsole: process.env.NODE_ENV === "production" ? { exclude: ["error", "warn"] } : false,
+  },
   compress: true,
   poweredByHeader: false,
   generateEtags: true,

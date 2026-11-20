@@ -66,7 +66,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(errorResponse, { status: 415 });
     }
 
-    logger.info(`Processing OCR request for file: ${file.name} (${file.size} bytes, ${file.type})`);
+    logger.info(`Processing OCR request for file (${file.size} bytes, ${file.type})`);
 
     // Convert File to Buffer
     const arrayBuffer = await file.arrayBuffer();
