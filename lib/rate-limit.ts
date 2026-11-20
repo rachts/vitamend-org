@@ -17,17 +17,15 @@ export interface RateLimitResult {
 }
 
 export function getClientIp(req: Request): string {
-  const vercel = req.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim();
-  if (vercel) return vercel;
-
-  const realIp = req.headers.get("x-real-ip")?.trim();
-  if (realIp) return realIp;
-
-  const xff = req.headers.get("x-forwarded-for")?.split(",").map((s) => s.trim()).filter(Boolean);
-  if (xff && xff.length > 0) {
-    return xff[xff.length - 1];
+  if (process.env.VERCEL === "1") {
+    return req.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
   }
-
+  const hops = Number(process.env.TRUST_PROXY_HOPS ?? 0);
+  const xff = req.headers.get("x-forwarded-for");
+  if (hops > 0 && xff) {
+    const parts = xff.split(",").map((s) => s.trim()).filter(Boolean);
+    return parts[Math.max(0, parts.length - hops)] ?? "unknown";
+  }
   return "unknown";
 }
 

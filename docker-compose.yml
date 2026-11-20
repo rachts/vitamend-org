@@ -13,6 +13,8 @@ services:
       - GEMINI_MODEL=${GEMINI_MODEL:-gemini-2.5-flash}
       - UPSTASH_REDIS_REST_URL=${UPSTASH_REDIS_REST_URL}
       - UPSTASH_REDIS_REST_TOKEN=${UPSTASH_REDIS_REST_TOKEN}
+      # Reverse proxy expectation: reverse proxy (nginx/caddy) sets X-Forwarded-For / X-Real-IP
+      - TRUST_PROXY_HOPS=1
     depends_on:
       - mongodb
 
