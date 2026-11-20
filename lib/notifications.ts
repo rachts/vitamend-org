@@ -15,6 +15,11 @@ interface SendNotificationOptions {
   email?: string; // If provided, attempt to send an email as well
 }
 
+export function escapeHtml(s: string): string {
+  return s.replace(/[&<>"']/g, (c) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
+}
+
 export async function sendNotification({
   userId,
   type,
@@ -44,9 +49,9 @@ export async function sendNotification({
         html: `
           <div style="font-family: 'Inter', sans-serif; background-color: #F5F2EC; padding: 40px; color: #3E492B;">
             <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; padding: 30px; border-radius: 12px; border: 1px solid #ddd8cf;">
-              <h1 style="font-family: 'Cormorant Garamond', serif; color: #3E492B; margin-bottom: 20px;">${title}</h1>
+              <h1 style="font-family: 'Cormorant Garamond', serif; color: #3E492B; margin-bottom: 20px;">${escapeHtml(title)}</h1>
               <p style="font-size: 16px; line-height: 1.6; color: #4a5568;">
-                ${message}
+                ${escapeHtml(message)}
               </p>
               <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #ddd8cf; font-size: 12px; color: #a0aec0;">
                 <p>VitaMend. Redefining the lifecycle of care.</p>
