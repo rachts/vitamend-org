@@ -21,7 +21,7 @@ export default function LiveLedger() {
   const events = useSupplyChainStore((state) => state.events);
 
   return (
-    <div className="absolute top-24 left-6 w-80 max-h-[70vh] overflow-hidden flex flex-col gap-4 z-10">
+    <div className="absolute top-36 xl:top-24 left-4 sm:left-6 w-72 sm:w-80 max-h-[45vh] xl:max-h-[65vh] overflow-hidden flex flex-col gap-4 z-10">
       <div className="bg-[#1C1A14] border border-white/10 rounded-md p-4">
         <h2 className="text-sm font-semibold tracking-widest uppercase text-white/80 mb-4 flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />

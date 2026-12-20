@@ -322,7 +322,7 @@ export default async function HomePage() {
       {/* SECTION 7: ACTION CALLOUT BANNER */}
       <section className="w-full bg-[#F5F2EC] py-16 px-4 sm:px-6 lg:px-8">
         <div className="max-w-[1100px] mx-auto rounded-lg border border-[#D8D2C4] bg-[#2C3320] text-white p-8 sm:p-12 text-center space-y-6">
-          <h2 className="text-3xl sm:text-4xl font-serif font-medium">
+          <h2 className="text-3xl sm:text-4xl font-serif font-medium text-white">
             Turn Sealed Surplus into Free Care for Patients Who Need It
           </h2>
           <p className="text-sm sm:text-base text-[#EDE9DF] max-w-xl mx-auto font-sans leading-relaxed">

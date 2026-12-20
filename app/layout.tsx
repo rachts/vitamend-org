@@ -39,7 +39,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "VitaMend | Donate Unused Medicines, Help Someone in Need",
     description:
-      "Donate unused, unexpired medicines to verified clinics and NGOs. AI-assisted label scanning helps ensure safe redistribution to patients in need.",
+      "Donate unused, unexpired medicines to verified charitable dispensaries and NGO partners. AI-assisted label scanning helps ensure safe redistribution to patients in need.",
     type: "website",
     locale: "en_IN",
     url: "https://vitamend.in",
@@ -49,7 +49,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "VitaMend | Donate Unused Medicines, Help Someone in Need",
     description:
-      "Donate unused, unexpired medicines to verified clinics and NGOs. AI-assisted label scanning helps ensure safe redistribution to patients in need.",
+      "Donate unused, unexpired medicines to verified charitable dispensaries and NGO partners. AI-assisted label scanning helps ensure safe redistribution to patients in need.",
   },
   icons: {
     icon: [

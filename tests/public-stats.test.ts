@@ -88,4 +88,11 @@ describe("public stats API (/api/stats)", () => {
     expect(response.status).toBe(429);
     expect(mocks.connect).not.toHaveBeenCalled();
   });
+
+  it("rethrows Next.js DYNAMIC_SERVER_USAGE during static build checks", async () => {
+    const dynamicErr = Object.assign(new Error("Dynamic server usage"), { digest: "DYNAMIC_SERVER_USAGE" });
+    mocks.rateLimit.mockRejectedValueOnce(dynamicErr);
+    const req = new Request("http://localhost/api/stats");
+    await expect(GET(req)).rejects.toThrow("Dynamic server usage");
+  });
 });

@@ -50,6 +50,9 @@ export async function GET(req?: Request) {
       }
     });
   } catch (error) {
+    if (error && typeof error === "object" && "digest" in error && error.digest === "DYNAMIC_SERVER_USAGE") {
+      throw error;
+    }
     console.error("Stats API error:", error);
     return NextResponse.json({ success: false, error: "Failed to fetch stats" }, { status: 500 });
   }

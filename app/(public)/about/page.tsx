@@ -313,7 +313,7 @@ export default function AboutPage() {
 
         {/* Bottom CTA Banner */}
         <div className="rounded-lg border border-[#DDD8CF] bg-[#3E492B] text-white p-8 sm:p-12 text-center space-y-6">
-          <h2 className="text-3xl sm:text-4xl font-serif font-medium">Join the Care Redistribution Network</h2>
+          <h2 className="text-3xl sm:text-4xl font-serif font-medium text-white">Join the Care Redistribution Network</h2>
           <p className="text-sm sm:text-base text-white/80 max-w-xl mx-auto font-sans">
             Whether you are an individual donor, pharmacist, volunteer reviewer, or charitable dispensary or NGO partner, your help makes medicines more accessible.
           </p>
