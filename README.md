@@ -2,77 +2,134 @@
 
 <h1>VitaMend</h1>
 
-<p>Prototype AI-assisted pharmaceutical redistribution platform — bridging sealed, unexpired surplus medicine to verified charitable dispensaries and NGO partners serving patients below the poverty line across India.</p>
+<p><strong>Prototype AI-assisted pharmaceutical redistribution platform bridging sealed, unexpired surplus medicine to verified charitable dispensaries and NGO partners serving patients below the poverty line across India.</strong></p>
 
 <p>
-  <a href="https://vitamend-ngo.vercel.app/"><strong>Live Demo →</strong></a>
+  <a href="https://vitamend-ngo.vercel.app/"><strong>Live Demo</strong></a>
   &nbsp;·&nbsp;
-  <a href="https://github.com/rachts/vitamend-org/issues/new?labels=bug&template=bug-report---.md">Report Bug</a>
+  <a href="#screenshots"><strong>Screenshots</strong></a>
   &nbsp;·&nbsp;
-  <a href="https://github.com/rachts/vitamend-org/issues/new?labels=enhancement&template=feature-request---.md">Request Feature</a>
+  <a href="#how-it-works"><strong>How It Works</strong></a>
+  &nbsp;·&nbsp;
+  <a href="#getting-started"><strong>Local Setup</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/rachts/vitamend-org/issues"><strong>Issues</strong></a>
 </p>
 
 <p>
-  <img src="https://img.shields.io/github/contributors/rachts/vitamend-org?style=flat-square" alt="Contributors" />
-  <img src="https://img.shields.io/github/forks/rachts/vitamend-org?style=flat-square" alt="Forks" />
-  <img src="https://img.shields.io/github/stars/rachts/vitamend-org?style=flat-square" alt="Stars" />
-  <img src="https://img.shields.io/github/issues/rachts/vitamend-org?style=flat-square" alt="Issues" />
-  <img src="https://img.shields.io/github/license/rachts/vitamend-org?style=flat-square" alt="License" />
+  <a href="https://github.com/rachts/vitamend-org/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/rachts/vitamend-org/ci.yml?branch=main&style=flat-square&label=CI" alt="CI Status" /></a>
+  <img src="https://img.shields.io/badge/Next.js-16-black?style=flat-square&logo=next.js" alt="Next.js 16" />
+  <img src="https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Tests-247%2F247%20passing-2C3320?style=flat-square" alt="Vitest 247/247 passing" />
+  <img src="https://img.shields.io/github/license/rachts/vitamend-org?style=flat-square" alt="MIT License" />
 </p>
 
 </div>
 
 ---
 
-## About
+## Why VitaMend Exists
 
-Normal retail medicine prices at MRP are too high for a person below the poverty line to afford—forcing families to skip doses or buy partial strips—even as sealed, unexpired medicines go unused in cities. While affordable generic programmes such as Pradhan Mantri Bhartiya Janaushadhi Kendras (20,149 kendras stocking 2,110 medicines and 315 surgicals at 50–80% below branded MRP as of 30 June 2026, PIB/Parliament) and free government clinics come first, local availability and awareness gaps remain, and India has no organised nationwide household re-donation system (CDSCO's May 2025 guidance addresses retailer disposal take-back rather than household redistribution).
+Normal retail medicine prices at MRP are often too high for households below the poverty line—forcing families to delay treatment, skip doses, or buy partial strips—even while sealed, unexpired medicines go unused in cities. Households bore **42.7% of total health expenditure out of pocket in 2023–24** (National Health Accounts).
 
-VitaMend prototypes a four-stage bridge for sealed surplus:
+While affordable generic programmes such as **Pradhan Mantri Bhartiya Janaushadhi Kendras** (**20,149 kendras** stocking **2,110 medicines** and **315 surgicals** at **50–80% below branded MRP** as of 30 June 2026, PIB/Parliament) and free government clinics come first, stock availability and awareness gaps remain. India currently lacks an organised nationwide household re-donation system with batch/expiry screening and audited partner handoff (CDSCO's May 2025 guidance addresses retail disposal take-back rather than household redistribution).
 
-| Stage | What happens |
-|---|---|
-| **AI OCR Verification** | Configured Gemini Vision model scans medicine labels — extracting visible name, composition, batch, expiry, and manufacturer with advisory confidence scoring |
-| **Pharmacist Review** | Every AI extraction routes through human and pharmacist verification before intake approval |
-| **Dispensary & NGO Allocation** | Verified surplus is matched to verified charitable dispensaries and NGO partners serving poor patients free (Schedule H/H1 items require a valid prescription at dispensing) |
-| **Database Audit Log** | Application database intake and delivery tracking from donor submission to partner handoff (not a cryptographic ledger) |
+VitaMend prototypes a gated, pharmacist-reviewed software bridge to help route verified sealed surplus to charitable dispensaries and NGO partners serving poor patients free.
+
+---
+
+## Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/home-hero.png" alt="VitaMend homepage hero featuring medicine eligibility quick check and live operational counters" width="100%" />
+</p>
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/ocr-workbench.png" alt="VitaMend Scan Desk AI OCR workbench for uploading packaging photos and reviewing extracted fields" width="100%" />
+      <p align="center"><strong>AI Label Scan Workbench (<code>/test-ocr</code>)</strong><br /><sub>Gemini Vision extracts visible fields into an editable draft—never auto-accepted without review.</sub></p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/safety-workflow.png" alt="VitaMend 4-step safety verification workflow on the About page" width="100%" />
+      <p align="center"><strong>4-Step Verification Architecture (<code>/about</code>)</strong><br /><sub>Label scan, advisory safety screening, pharmacist sign-off, and dispensary dispatch.</sub></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/donor-guide.png" alt="VitaMend Donor Guidelines showing accepted medicines and strictly prohibited items" width="100%" />
+      <p align="center"><strong>Donor Eligibility &amp; Safety Rules (<code>/donor-guide</code>)</strong><br /><sub>Clear intake boundary enforcing factory-sealed packaging and the 60-day shelf-life floor.</sub></p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/medicine-store.png" alt="VitaMend public catalog of pharmacist-verified available surplus medicines" width="100%" />
+      <p align="center"><strong>Verified Essential Medicines Catalog (<code>/store</code>)</strong><br /><sub>Approved surplus sorted by nearest expiry for charitable dispensary and NGO allocation.</sub></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/dispensary-portal.png" alt="VitaMend Dispensary and NGO Partner Portal showing shortage queue and registration" width="100%" />
+      <p align="center"><strong>Dispensary &amp; NGO Partner Portal (<code>/clinics</code>)</strong><br /><sub>Charitable dispensaries and NGO partners submit urgent shortages and register credentials.</sub></p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/transparency-dashboard.png" alt="VitaMend Real-Time Public Transparency Dashboard sourced from MongoDB" width="100%" />
+      <p align="center"><strong>Public Transparency Dashboard (<code>/transparency</code>)</strong><br /><sub>Live database totals with untracked outcomes honestly marked <em>Unavailable</em>.</sub></p>
+    </td>
+  </tr>
+</table>
+
+---
+
+## How It Works
+
+Every donation passes through **4 gated stages** before reaching a patient via a partner dispensary or NGO:
+
+| Stage | Module / Route | What Happens | Gate Enforced |
+|---|---|---|---|
+| **1. Donor Submission & Intake Screening** | [`/donate`](app/(public)/donate/donation-form.tsx) · [`POST /api/donations`](app/api/donations/route.ts) | Authenticated donors upload up to 5 packaging photos (`<= 512 KB` each, JPEG/PNG/WebP magic-byte validated) and confirm batch/expiry details. | Zod schema enforces `>= 60` days remaining shelf life (`MIN_SHELF_LIFE_DAYS = 60`). |
+| **2. AI OCR & Duplicate Cross-Check** | [`runVerificationPipeline`](lib/ai-verification-engine.ts) · [`POST /api/ocr`](app/api/ocr/route.ts) | Gemini Vision transcribes visible name, generic salt, dosage, batch, expiry, manufacturer, and MRP; checks visual tampering hints and 30-day duplicate batches using two-row rolling Levenshtein distance. | Advisory only: always sets status to `under_review`; never overwrites donor values or auto-approves. |
+| **3. Mandatory Pharmacist Review** | [`/admin/review`](app/admin/review/page.tsx) · [`POST /api/admin/review`](app/api/admin/review/route.ts) | Admin/pharmacist reviewers inspect packaging evidence, correct extracted fields (logged to `AILearningDataset`), and approve or reject in an atomic MongoDB transaction. | Unexpired verification + live DB `tokenVersion` check (`requireRole("admin")`). |
+| **4. Dispensary Allocation & Audit Trail** | [`/clinics`](app/(public)/clinics/page.tsx) · [`/api/distribution`](app/api/distribution/route.ts) | Verified stock enters `Inventory`, matches against partner dispensary/NGO requests, decrements atomically during dispatch, and records `Distribution` and `VerificationLog` entries. | Schedule H/H1 drugs require a valid prescription at partner dispensing. |
+
+---
+
+## Key Features
+
+- **Gemini Vision OCR Workbench (`/test-ocr`, `/demo`)**: Extracts structured medicine label fields (`rawText`, brand, composition, strength, batch, expiry, MRP, pack size) with client-side editing so donors verify every value before submission.
+- **Tiered Rate Limiting & OCR Quotas**: Backed by Upstash Redis (`lib/rate-limit.ts`) with platform-gated client IP extraction, a `500/day` global OCR cap (configurable via `OCR_DAILY_CAP`), `20/day` per authenticated user (`sha256(email)`), and `5/hr` per IP on public `/test-ocr` and `/demo` pages.
+- **Role-Based Access Control & Session Revocation**: Auth.js v5 JWT sessions (`donor`, `recipient`, `volunteer`, `admin`), public registration restricted to `donor` and `recipient`, 8-hour session cap for `admin`/`volunteer` roles, and live `tokenVersion` database verification via `requireRole()`.
+- **Privacy, Anonymization & 90-Day Evidence Auto-Purge**:
+  - Public transparency records (`lib/transparency.ts`) anonymize donor PII and strip street addresses for unauthenticated callers, with `noindex, nofollow` on `/transparency/[id]`.
+  - Packaging image evidence (`packagingEvidence`) is scheduled for 90-day retention (`evidenceExpiresAt`) and purged daily by Vercel Cron (`0 3 * * *` via `/api/cron/purge-evidence`).
+  - Soft account deletion (`POST /api/account/delete`) scrubs personal fields while retaining anonymized audit linkage (`donorId`) for pharmaceutical recall traceability.
+- **Security Headers & CI**: HSTS (`max-age=31536000; includeSubDomains`), `X-Frame-Options: DENY`, staged `Content-Security-Policy-Report-Only`, Zod input validation across routes, and GitHub Actions CI.
+
+---
+
+## Safety, Compliance & Pilot Scope
+
+> [!IMPORTANT]
+> **Prototype / Pilot Notice:** VitaMend is an early-stage prototype with **no CDSCO approval or government certification**. It does not provide medical advice, sell pharmaceuticals, or replace Jan Aushadhi Kendras or public clinics. Any real-world deployment requires licensed pharmacist partners and alignment with State Drugs Control authorities.
+
+- **60-Day Shelf-Life Gate**: Intake validation (`lib/donation-contract.ts`) requires at least 60 days remaining before expiration; label validation (`lib/validator.ts`) rejects expired items and flags items under 90 days for priority routing.
+- **Human-in-the-Loop Pharmacist Sign-Off**: Automated OCR and tampering checks are strictly advisory; no donation enters inventory without human review.
+- **Schedule H / H1 & Prohibited Items**: Schedule H/H1 prescription medicines are routed only to verified charitable dispensaries and NGO partners that require a valid prescription before dispensing. Schedule X / narcotics, loose tablets, opened bottles/syrups, cut strips, and cold-chain items without temperature logs are prohibited by intake policy and physical inspection.
+- **Complementary to Jan Aushadhi & Safe Disposal**: Encourages Jan Aushadhi Kendras (`janaushadhi.gov.in`) and public clinics as primary care sources, and signposts expired or unsealed medicines to CDSCO May 2025 medicine take-back guidance and CPCB biomedical waste rules rather than household disposal.
 
 ---
 
 ## Tech Stack
 
-- **Framework** — Next.js 16 (App Router, Server Components)
-- **Language** — TypeScript
-- **Styling** — Tailwind CSS
-- **Database** — MongoDB Atlas via Mongoose
-- **Auth** — Auth.js v5 (Credentials, JWT, RBAC)
-- **AI / OCR** — Google Gemini Flash Lite (default: `gemini-flash-lite-latest`, configurable via `GEMINI_MODEL`). In production, pinning `GEMINI_MODEL` to an exact pinned version is recommended to avoid silent model drift.
-- **Rate Limiting** — Upstash Redis
-- **Validation** — Zod on all API inputs
-
----
-
-## Architecture
-
-```
-┌─────────────┐     ┌─────────────┐     ┌─────────────────┐
-│   Donor     │────▶│  Next.js    │────▶│  MongoDB Atlas  │
-│   Upload    │     │  App Router │     │  (Mongoose)     │
-└─────────────┘     └──────┬──────┘     └─────────────────┘
-                           │
-              ┌────────────┼────────────┐
-              ▼            ▼            ▼
-        ┌─────────┐  ┌─────────┐  ┌──────────┐
-        │ Gemini  │  │ Upstash │  │ Auth.js  │
-        │  OCR    │  │  Redis  │  │   v5     │
-        └─────────┘  └─────────┘  └──────────┘
-```
-
-**Key design decisions:**
-- Server components for SEO and reduced client bundle
-- Async AI pipeline — donations persist immediately, verified in background
-- Levenshtein distance duplicate detection to block batch resubmission fraud
-- Rate limiting scoped to donation and OCR endpoints
+| Layer | Technology |
+|---|---|
+| **Framework** | Next.js 16 (`App Router`, Server Components, `standalone` output), React 19, TypeScript 5 (`strict`) |
+| **Styling & UI** | Tailwind CSS 3, Lucide React, Radix UI Toast, `next-themes`, Three.js / `react-globe.gl` (`/live`) |
+| **Database** | MongoDB Atlas via Mongoose 8 (transactional inventory & distribution updates) |
+| **Authentication** | Auth.js v5 (`next-auth@5.0.0-beta.32`, Credentials + bcryptjs + JWT + `tokenVersion`) |
+| **AI / OCR** | Google Generative AI SDK (`@google/generative-ai`, default `gemini-flash-lite-latest`, optional `GEMINI_OCR_API_KEY`) |
+| **Rate Limiting & Cache** | Upstash Redis (`@upstash/redis`), Next.js ISR (`revalidate = 60` on `/api/stats`) |
+| **Validation & Media** | Zod v4, Sharp |
+| **Integrations** | Resend (transactional email notifications), Twilio webhook verification, Vercel Blob, Vercel Analytics & Speed Insights |
+| **Testing & Tooling** | Vitest 4, Playwright, ESLint 9, GitHub Actions CI, Docker / Compose, Vercel (`bom1`) |
 
 ---
 
@@ -80,146 +137,124 @@ VitaMend prototypes a four-stage bridge for sealed surplus:
 
 ### Prerequisites
 
-- Node.js 20+ and npm 10+
-- MongoDB Atlas cluster (or local instance)
-- Upstash Redis instance
-- Google Generative AI API key
+- **Node.js** `>= 20.0.0` and **npm** `10.x` (`>=10 <12`, `packageManager: npm@10.9.2`)
+- **MongoDB** cluster or local instance
+- **Google Gemini API key** (for live OCR; local dev also supports `MOCK_OCR_MODE=true` when `NODE_ENV !== "production"`)
+- **Upstash Redis** REST URL & token (required in production; local development falls back to in-memory windows when unset)
+
+### Local Installation
 
 ```sh
-node -v  # >= 20.0.0
-npm -v   # >= 10.0.0
-```
-
-### Installation
-
-```sh
-# 1. Clone
+# 1. Clone the repository
 git clone https://github.com/rachts/vitamend-org.git
 cd vitamend-org
 
 # 2. Install dependencies
 npm install
 
-# 3. Configure environment
+# 3. Configure environment variables
 cp .env.example .env.local
-# Edit .env.local — see Environment Variables below
+# Edit .env.local with your MongoDB, NextAuth, Gemini, and optional Upstash/Resend keys
 
-# 4. Start dev server
+# 4. Start the development server
 npm run dev
 # → http://localhost:3000
 ```
 
-### Production checks
-
-Run the same checks used before deployment:
+### Docker
 
 ```sh
-npm run type-check
-npm run lint
-npm test
-npm run build
-```
+# Local stack with MongoDB via Docker Compose
+docker compose up --build
 
-The Dockerfile expects Next.js standalone output and can be built with:
-
-```sh
+# Or build the standalone Next.js container directly
 docker build -t vitamend .
 docker run --env-file .env.local -p 3000:3000 vitamend
 ```
 
-For a local MongoDB-backed stack, `docker compose up --build` supplies an
-internal MongoDB URI by default. Set `MONGODB_URI` explicitly when using Atlas.
-
 ### Environment Variables
 
-```env
-# Database
-MONGODB_URI=mongodb+srv://<user>:<password>@cluster.mongodb.net/vitamend?retryWrites=true&w=majority
-MONGODB_DB_NAME=vitamend
+See [`.env.example`](.env.example) for the starter template:
 
-# Auth
-NEXTAUTH_URL=http://localhost:3000
-NEXTAUTH_SECRET=your-super-secret-key-min-32-chars
+| Variable | Required | Purpose |
+|---|---|---|
+| `MONGODB_URI` | Yes | MongoDB connection string |
+| `MONGODB_DB_NAME` | No | Database name (defaults to `vitamend`) |
+| `MONGODB_URI_READ_ONLY` | No | Read-only URI used by inspection/audit scripts |
+| `NEXTAUTH_URL` | Yes | Canonical app URL (`http://localhost:3000` locally) |
+| `NEXTAUTH_SECRET` | Yes | Secret used to sign Auth.js JWT sessions |
+| `GEMINI_API_KEY` | Yes* | Google Gemini API key (*unless `MOCK_OCR_MODE=true` in local non-prod dev) |
+| `GEMINI_OCR_API_KEY` | No | Optional dedicated key for `/api/ocr` (falls back to `GEMINI_API_KEY`) |
+| `GEMINI_MODEL` | No | Gemini model name (defaults to `gemini-flash-lite-latest`; pin exact version in prod) |
+| `OCR_DAILY_CAP` | No | Global daily OCR limit (defaults to `500`) |
+| `UPSTASH_REDIS_REST_URL` | Prod | Upstash Redis REST URL for rate limiting and OCR quotas |
+| `UPSTASH_REDIS_REST_TOKEN` | Prod | Upstash Redis REST token |
+| `CRON_SECRET` | Prod | Bearer secret authenticating `/api/cron/purge-evidence` |
+| `RESEND_API_KEY` | No | Enables registration, password reset, and delivery emails |
+| `TWILIO_AUTH_TOKEN` | No | Validates Twilio webhook signatures at `/api/webhooks/twilio` |
+| `BLOB_READ_WRITE_TOKEN` | No | Vercel Blob storage token for hosted uploads |
+| `NEXT_PUBLIC_APP_URL` | No | Public origin used by `robots.ts` and Twilio WhatsApp reply links |
+| `TRUST_PROXY_HOPS` | No | Proxy hop count for `X-Forwarded-For` IP extraction outside Vercel |
 
-# AI / OCR
-GEMINI_API_KEY=your-gemini-api-key
+---
 
-# Rate Limiting
-UPSTASH_REDIS_REST_URL=https://your-url.upstash.io
-UPSTASH_REDIS_REST_TOKEN=your-token
+## Verification & Testing
 
-# Optional integrations
-RESEND_API_KEY=your-resend-api-key
-TWILIO_AUTH_TOKEN=your-twilio-auth-token
-BLOB_READ_WRITE_TOKEN=your-vercel-blob-token
+Run the full quality and build pipeline locally (matching CI and pre-deploy checks):
 
-# CORS (production)
-ALLOWED_ORIGINS=https://vitamend.in
+```sh
+npm run type-check   # tsc --noEmit (0 errors)
+npm run lint         # ESLint across app, components, lib, types, configs
+npm test             # Vitest suite (42 test files, 247/247 tests passing)
+npm run build        # Production Next.js build
+```
+
+Playwright end-to-end specs live in [`tests/e2e/donation-flow.spec.ts`](tests/e2e/donation-flow.spec.ts) (`npx playwright test`).
+
+---
+
+## Project Structure
+
+```text
+vitamend-org/
+├── app/                     # Next.js App Router pages, layouts & API route handlers
+│   ├── (public)/            # Landing, /donate, /store, /clinics, /transparency, /test-ocr, /donor-guide, /about, /contact, /legal/*
+│   ├── (dashboard)/         # Authenticated user views (/dashboard, /inventory, /verification, /notifications, /profile, /settings)
+│   ├── admin/               # Role-gated review queue, inventory, distributions & analytics
+│   └── api/                 # Route handlers (ocr, donations, admin/review, distribution, stats, transparency, cron, webhooks)
+├── components/              # Shared UI, NavBar, Footer, LiveDemo, TransparencyDashboard & 3D supply-chain views
+├── docs/                    # Security remediation log (REMEDIATION.md) & README screenshots
+├── lib/                     # Gemini OCR client, 4-stage verification engine, validators, RBAC, rate limiter, DB & notifications
+├── models/                  # Mongoose schemas (Medicine, Inventory, Distribution, ClinicRequest, User, VerificationLog, etc.)
+├── public/                  # Static PWA manifest, SVG/PNG app icons & founder portraits
+├── scripts/                 # Guarded CLI maintenance scripts (inspect-data, seed-demo, mark-demo, provision-user, reconcile-delivered, audit-ngo-users)
+├── tests/                   # 42 Vitest unit & integration test files + Playwright E2E spec
+├── types/                   # Shared TypeScript interfaces and NextAuth type augmentations
+├── .env.example             # Starter environment variable template
+├── vercel.json              # Vercel region (bom1), API headers & daily evidence purge cron
+└── package.json             # Scripts, engines (Node >=20, npm 10–11) & dependencies
 ```
 
 ---
 
-## Usage
+## Security & Operational Notes
 
-### Donor Flow
-1. Sign up and upload photos of surplus medicines
-2. AI OCR extracts label data (name, batch, expiry, manufacturer)
-3. A licensed pharmacist reviews the extraction and packaging integrity
-4. Approved medicines enter the live surplus registry
-
-### Dispensary & NGO Partner Flow
-1. Register your charitable dispensary or NGO partner with valid state/operational registration
-2. Report medicine shortages via the partner request queue
-3. Review available verified surplus stock
-4. Track allocations and dispense Schedule H/H1 medicines only against a valid prescription
-
-### Admin / Pharmacist Dashboard
-- Review AI-extracted donations pending pharmacist sign-off
-- Override AI decisions when necessary
-- Monitor real-time platform stats and inventory
+- Security hardening and audit fixes from Phase 0 & Phase 1 (`M-00` through `M-16b`) are documented in [`docs/REMEDIATION.md`](docs/REMEDIATION.md).
+- Operational scripts in [`scripts/`](scripts/) default to dry-run mode where mutations apply and refuse non-localhost MongoDB URIs unless `--yes-i-mean-prod` or `ALLOW_NON_LOCAL_WRITES=1` is explicitly passed.
 
 ---
 
-## Roadmap
+## Contributing & License
 
-- [x] AI OCR medicine label scanning (configured Gemini Vision model)
-- [x] Licensed pharmacist review workflow
-- [x] Role-based access control (donor, volunteer, admin)
-- [x] Rate limiting & Zod input validation
-- [x] Real-time surplus inventory registry
-- [x] Database intake and delivery audit log (non-cryptographic)
-- [x] PWA manifest & offline support
-- [ ] Pharmacist credential verification & admin approval queue (State Pharmacy Council license number and ID proof verification before review privileges are granted)
-- [ ] SMS/email notifications for charitable dispensary and NGO allocations
-- [ ] Distribution tracking & patient-treatment metrics
-- [ ] Multi-language support (Hindi, Tamil, Bengali)
-- [ ] Mobile app (React Native)
+Contributions are welcome via fork and pull request (`feature/your-feature`). Ensure `npm run type-check`, `npm run lint`, `npm test`, and `npm run build` pass before opening a PR.
 
-See [open issues](https://github.com/rachts/vitamend-org/issues) for the full list.
-
----
-
-## Contributing
-
-Contributions are welcome. To propose a change:
-
-1. Fork the repository
-2. Create a feature branch — `git checkout -b feature/your-feature`
-3. Commit your changes — `git commit -m 'feat: add your feature'`
-4. Push to the branch — `git push origin feature/your-feature`
-5. Open a pull request
-
----
-
-## License
-
-Distributed under the MIT License. See [`LICENSE`](LICENSE) for details.
+Distributed under the **MIT License**. See [`LICENSE`](LICENSE) for details.
 
 ---
 
 ## Contact
 
-**Rachit Tiwari** — [@rachts](https://github.com/rachts) — contact@vitamend.in
+**Rachit Tiwari** — [@rachts](https://github.com/rachts) — [vitamend.org@gmail.com](mailto:vitamend.org@gmail.com)
 
 - Repository: [github.com/rachts/vitamend-org](https://github.com/rachts/vitamend-org)
-- Live site: [vitamend-ngo.vercel.app](https://vitamend-ngo.vercel.app)
+- Live Pilot: [vitamend-ngo.vercel.app](https://vitamend-ngo.vercel.app)

@@ -20,27 +20,38 @@
 
 # Misc
 .DS_Store
+**/.DS_Store
+._*
+Thumbs.db
 *.pem
+*.key
 *.log
+*.tmp
+*.bak
+*.orig
+*.pid
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# Editor directories and files
+# Editor & AI agent directories/files
 .vscode/
 .idea/
+.opencode/
+.claude/
+.cursor/
+.codex/
+.agent/
+.gemini/
 *.swp
 *.swo
 *~
 
 # Local env files — .env.example is kept intentionally
 .env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
-.env*.local
+.env.*
+!.env.example
 
 # Vercel
 .vercel
@@ -48,16 +59,13 @@ yarn-error.log*
 # TypeScript
 *.tsbuildinfo
 
-# Build caches
+# Build & lint caches
 .eslintcache
 .turbo
 .cache/
 
-# Credentials & secrets
-.opencode/
-ocr-service/gcp-credentials.json
-
-# Reports
+# Credentials & reports
+*credentials*.json
 eslint-report.json
 
 # Google Search Console verification files
