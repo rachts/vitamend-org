@@ -70,16 +70,16 @@ export default function AnalyticsPage() {
         
         <header>
           <h1 className="text-4xl font-serif text-[var(--text-primary)]">Platform Analytics</h1>
-          <p className="text-[var(--text-secondary)] font-sans mt-2">Real-time impact and performance metrics.</p>
+          <p className="text-[var(--text-secondary)] font-sans mt-2">Operational database metrics and heuristic prototype estimates.</p>
         </header>
 
         {/* Impact Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {[
             { label: "Medicines Saved", val: impact.medicinesSaved, icon: <Package className="w-6 h-6 text-[#4A7C9B]" />, bg: "bg-[#4A7C9B]/10" },
-            { label: "Est. Lives Impacted", val: impact.estimatedLivesImpacted, icon: <Heart className="w-6 h-6 text-[#C45A5A]" />, bg: "bg-[#C45A5A]/10" },
-            { label: "CO₂ Emissions Saved", val: `${impact.co2SavedKg} kg`, icon: <Leaf className="w-6 h-6 text-[#5B8A72]" />, bg: "bg-[#5B8A72]/10" },
-            { label: "Water Saved", val: `${impact.waterSavedLiters} L`, icon: <Droplets className="w-6 h-6 text-blue-500" />, bg: "bg-blue-500/10" }
+            { label: "Est. Lives Impacted (Heuristic)", val: impact.estimatedLivesImpacted, icon: <Heart className="w-6 h-6 text-[#C45A5A]" />, bg: "bg-[#C45A5A]/10" },
+            { label: "Est. CO₂ Offset (Heuristic)", val: `${impact.co2SavedKg} kg`, icon: <Leaf className="w-6 h-6 text-[#5B8A72]" />, bg: "bg-[#5B8A72]/10" },
+            { label: "Est. Water Saved (Heuristic)", val: `${impact.waterSavedLiters} L`, icon: <Droplets className="w-6 h-6 text-blue-500" />, bg: "bg-blue-500/10" }
           ].map((card, i) => (
             <div key={i} className="bg-white p-6 rounded-xl border border-[#ddd8cf] shadow-sm flex items-center gap-4">
               <div className={`p-3 rounded-full ${card.bg}`}>{card.icon}</div>

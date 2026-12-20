@@ -33,7 +33,7 @@ export default function Footer() {
               Stay Updated on Medicine Redistribution
             </h3>
             <p className="text-xs text-[#5C5545] max-w-md">
-              Receive updates on verified medicine distribution manifests, clinic requests, and redistribution protocols.
+              Receive updates on verified medicine distribution records, partner dispensary requests, and redistribution protocols.
             </p>
           </div>
 
@@ -99,7 +99,7 @@ export default function Footer() {
             <ul className="space-y-2 text-xs text-[#5C5545]">
               <li>
                 <Link href="/clinics" className="hover:text-[#1C1A14] transition-colors">
-                  Partner Health Clinics
+                  Dispensaries &amp; NGOs
                 </Link>
               </li>
               <li>
@@ -156,12 +156,12 @@ export default function Footer() {
             </h4>
             <ul className="space-y-2 text-xs text-[#5C5545]">
               <li>
-                <a href="mailto:contact@vitamend.in" className="hover:text-[#1C1A14] transition-colors">
-                  contact@vitamend.in
+                <a href="mailto:vitamend.org@gmail.com" className="hover:text-[#1C1A14] transition-colors">
+                  vitamend.org@gmail.com
                 </a>
               </li>
               <li className="text-[11px] leading-relaxed text-[#9A9080]">
-                VitaMend is a non-profit technology bridge. We do not sell pharmaceuticals or provide medical advice.
+                VitaMend is a prototype logistics bridge. We do not sell pharmaceuticals, replace Jan Aushadhi generics, or provide medical advice.
               </li>
             </ul>
           </div>

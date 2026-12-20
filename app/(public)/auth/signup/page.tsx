@@ -105,7 +105,7 @@ export default function SignUp() {
             </span>
           </Link>
           <p className="text-[13px] text-[#64748B]">
-            Register an accredited clinic, pharmacy, or donor partner account.
+            Register a donor, volunteer, or charitable dispensary / NGO partner account.
           </p>
         </div>
 
@@ -115,7 +115,7 @@ export default function SignUp() {
             
             <div className="space-y-1.5">
               <label htmlFor="name" className="block text-[13px] font-medium text-[#0F172A]">
-                Organization or Clinic Name
+                Full Name or Dispensary / NGO Name
               </label>
               <input
                 id="name"
@@ -123,7 +123,7 @@ export default function SignUp() {
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 required
-                placeholder="e.g. Apollo Memorial Community Health Clinic"
+                placeholder="e.g. Seva Charitable Dispensary"
                 className="input-saas"
                 disabled={isLoading}
               />
@@ -139,7 +139,7 @@ export default function SignUp() {
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                 required
-                placeholder="contact@community-clinic.org"
+                placeholder="contact@example-dispensary.org"
                 className="input-saas"
                 disabled={isLoading}
               />
@@ -157,7 +157,7 @@ export default function SignUp() {
                 disabled={isLoading}
               >
                 <option value="donor">I want to donate medicines</option>
-                <option value="recipient">I want to receive medicines</option>
+                <option value="recipient">I represent a charitable dispensary / partner recipient</option>
                 <option value="ngo">I represent an NGO</option>
               </select>
             </div>
@@ -247,10 +247,10 @@ export default function SignUp() {
         {/* Security Footer */}
         <div className="text-center space-y-1">
           <p className="font-mono text-[11px] text-[#94A3B8]">
-            HIPAA Healthcare Data Protection • SSL Certified Transmission
+            HTTPS Encrypted Transport • Prototype Intake Privacy Notice
           </p>
           <p className="text-[11px] text-[#64748B]">
-            By registering, your institution commits to safe storage and non-profit redistribution protocols.
+            By registering, your organization commits to safe storage, prescription verification, and free non-profit redistribution protocols.
           </p>
         </div>
 

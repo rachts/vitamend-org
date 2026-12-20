@@ -21,17 +21,17 @@ export function TrustBadge({ variant = "ai", className = "", size = "md" }: Trus
       color: "bg-[#EDE9DF] text-[#1C1A14] border-[#D8D2C4]",
     },
     pharmacist: {
-      label: "Licensed Pharmacist Inspection",
+      label: "Pharmacist Review Workflow",
       icon: UserCheck,
       color: "bg-[#EDE9DF] text-[#1C1A14] border-[#D8D2C4]",
     },
     encrypted: {
-      label: "Encrypted Database Storage",
+      label: "90-Day Image Auto-Purge",
       icon: Lock,
       color: "bg-[#EDE9DF] text-[#1C1A14] border-[#D8D2C4]",
     },
     cdsco: {
-      label: "Aligned with CDSCO Guidelines",
+      label: "Prescription-Gated Dispatch",
       icon: Award,
       color: "bg-[#EDE9DF] text-[#1C1A14] border-[#D8D2C4]",
     },

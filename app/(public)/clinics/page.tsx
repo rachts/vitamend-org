@@ -114,8 +114,8 @@ export default function ClinicsPage() {
       });
       setSubmittedNotice(
         isRequestModalOpen
-          ? "Your clinic shortage request has been recorded. Our coordination team will match available surplus."
-          : "Your clinic credentials have been submitted for verification."
+          ? "Your partner shortage request has been recorded. Our coordination team will review available surplus."
+          : "Your partner dispensary or NGO credentials have been submitted for verification."
       );
       setTimeout(() => setSubmittedNotice(null), 6000);
     } catch (err) {
@@ -140,13 +140,13 @@ export default function ClinicsPage() {
         <div className="rounded-lg border border-[#DDD8CF] bg-white p-8 sm:p-12 relative overflow-hidden flex flex-col lg:flex-row items-center justify-between gap-8">
           <div className="max-w-2xl space-y-4">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#3E492B]/10 text-[#3E492B] text-xs font-semibold uppercase tracking-wider">
-              <Building2 className="w-4 h-4" /> Community Clinic Portal
+              <Building2 className="w-4 h-4" /> Dispensary &amp; NGO Partner Portal
             </div>
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-serif font-medium tracking-tight text-[#3E492B]">
-              Priority Medicine Allocation for Health Centers
+              Medicine Allocation for Charitable Dispensaries &amp; NGOs
             </h1>
             <p className="text-base text-[#3E492B]/80 leading-relaxed font-sans">
-              Connect your primary health clinic to our surplus inventory. Receive verified essential pharmaceuticals with full digital chain-of-custody tracking.
+              Connect your charitable dispensary or NGO partner to verified surplus inventory so patients below the poverty line can receive essential medicines free under medical supervision.
             </p>
 
             <div className="pt-3 flex flex-wrap items-center gap-3">
@@ -172,11 +172,11 @@ export default function ClinicsPage() {
             </div>
             <div>
               <p className="text-3xl font-serif font-medium text-[#3E492B]">100% Free</p>
-              <p className="text-xs text-[#3E492B]/70 mt-1">Direct redistribution to certified non-profit clinics</p>
+              <p className="text-xs text-[#3E492B]/70 mt-1">Direct redistribution to verified charitable dispensaries and NGO partners</p>
             </div>
             <div className="pt-3 border-t border-[#DDD8CF] text-[11px] font-mono text-[#3E492B]/70 flex justify-between">
-              <span>CLINIC NETWORK: VERIFIED</span>
-              <span>CDSCO GUIDELINES</span>
+              <span>PROTOTYPE NETWORK</span>
+              <span>RX GATE: SCH. H/H1</span>
             </div>
           </div>
         </div>
@@ -190,7 +190,7 @@ export default function ClinicsPage() {
                 <span className="text-xs font-mono font-semibold uppercase tracking-wider text-[#3E492B]/70">
                   ROUTING QUEUE
                 </span>
-                <h2 className="text-2xl font-serif font-medium text-[#3E492B] mt-1">Priority Clinic Shortage Queue</h2>
+                <h2 className="text-2xl font-serif font-medium text-[#3E492B] mt-1">Partner Dispensary &amp; NGO Request Queue</h2>
               </div>
               <button
                 onClick={() => setIsRequestModalOpen(true)}
@@ -209,7 +209,7 @@ export default function ClinicsPage() {
                 <Package className="w-8 h-8 text-[#3E492B]/40 mx-auto" />
                 <p className="font-serif text-base text-[#3E492B]">No Active Public Shortages in Queue</p>
                 <p className="text-xs text-[#3E492B]/70 max-w-md mx-auto">
-                  Registered primary health clinics and charitable dispensaries can submit real-time medicine deficit requests using the shortage form.
+                  Verified charitable dispensaries and NGO partners can submit medicine deficit requests using the shortage form.
                 </p>
               </div>
             ) : (
@@ -254,9 +254,9 @@ export default function ClinicsPage() {
               <div className="w-10 h-10 rounded-md bg-[#3E492B] text-white flex items-center justify-center">
                 <FileCheck className="w-5 h-5" />
               </div>
-              <h3 className="text-xl font-serif font-medium text-[#3E492B]">Register Your Clinic</h3>
+              <h3 className="text-xl font-serif font-medium text-[#3E492B]">Register Your Dispensary or NGO</h3>
               <p className="text-xs text-[#3E492B]/80 leading-relaxed">
-                Registered non-profit clinics and rural health centers receive automated surplus medicine alerts and priority allocation status.
+                Verified charitable dispensaries and NGO partners serving poor patients free receive surplus medicine updates and allocation matching.
               </p>
             </div>
 
@@ -265,9 +265,9 @@ export default function ClinicsPage() {
                 onClick={() => setIsRegisterModalOpen(true)}
                 className="btn-primary w-full justify-center text-xs py-3"
               >
-                Register Clinic Credentials
+                Register Partner Credentials
               </button>
-              <p className="text-[11px] text-[#3E492B]/60 text-center font-mono">Requires valid state medical registration</p>
+              <p className="text-[11px] text-[#3E492B]/60 text-center font-mono">Requires valid dispensary / NGO or state medical registration</p>
             </div>
           </div>
         </div>
@@ -276,48 +276,48 @@ export default function ClinicsPage() {
         <div className="rounded-lg border border-[#DDD8CF] bg-white p-8 sm:p-10 space-y-6">
           <div className="text-center max-w-2xl mx-auto space-y-2">
             <span className="text-xs font-mono font-semibold uppercase tracking-wider text-[#3E492B]/70">
-              CLINICAL GUARANTEE
+              PATIENT SAFEGUARDS
             </span>
-            <h2 className="text-3xl font-serif font-medium text-[#3E492B]">How We Protect Clinic Patients</h2>
+            <h2 className="text-3xl font-serif font-medium text-[#3E492B]">How We Protect Partner Patients</h2>
             <p className="text-xs sm:text-sm text-[#3E492B]/80">
-              Every pharmaceutical unit dispatched to a partner clinic comes with complete verification history.
+              Every medicine dispatched to a charitable dispensary or NGO partner comes with recorded verification history.
             </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-4 text-xs text-[#3E492B]/80">
             <div className="p-5 rounded-md border border-[#DDD8CF] bg-[#F5F2EC]/50 space-y-2">
               <ShieldCheck className="w-6 h-6 text-emerald-700" />
-              <h4 className="font-serif text-base font-medium text-[#3E492B]">1. Factory Seal Audited</h4>
-              <p className="leading-relaxed">Only intact, un-opened blister packs are approved. Loose pills are rejected instantly.</p>
+              <h4 className="font-serif text-base font-medium text-[#3E492B]">1. Factory Seal Checked</h4>
+              <p className="leading-relaxed">Under intake policy and physical inspection, only intact sealed blister packs and bottles are eligible; loose pills are rejected.</p>
             </div>
 
             <div className="p-5 rounded-md border border-[#DDD8CF] bg-[#F5F2EC]/50 space-y-2">
               <Clock className="w-6 h-6 text-[#3E492B]" />
               <h4 className="font-serif text-base font-medium text-[#3E492B]">2. 60+ Days Shelf Life</h4>
-              <p className="leading-relaxed">Strict date filters ensure clinics have adequate time for patient prescription dispensing.</p>
+              <p className="leading-relaxed">Minimum expiry checks ensure partner dispensaries have usable time for prescription dispensing.</p>
             </div>
 
             <div className="p-5 rounded-md border border-[#DDD8CF] bg-[#F5F2EC]/50 space-y-2">
               <CheckCircle2 className="w-6 h-6 text-teal-700" />
-              <h4 className="font-serif text-base font-medium text-[#3E492B]">3. Pharmacist Certified</h4>
-              <p className="leading-relaxed">Secondary sign-off logged by a licensed pharmacist before dispatch code generation.</p>
+              <h4 className="font-serif text-base font-medium text-[#3E492B]">3. Pharmacist Sign-Off &amp; Rx Rule</h4>
+              <p className="leading-relaxed">Pharmacist review recorded before dispatch; Schedule H/H1 items require a valid prescription at dispensing.</p>
             </div>
           </div>
         </div>
 
-        {/* Modal: Report Urgent Requirement or Register Clinic */}
+        {/* Modal: Report Urgent Requirement or Register Dispensary/NGO */}
         {(isRequestModalOpen || isRegisterModalOpen) && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40">
             <div className="w-full max-w-lg rounded-lg border border-[#DDD8CF] bg-[#F5F2EC] p-6 space-y-5 animate-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto">
               <div className="flex items-center justify-between pb-3 border-b border-[#DDD8CF]">
                 <div>
                   <h3 className="text-lg font-serif font-medium text-[#3E492B]">
-                    {isRequestModalOpen ? "Report Urgent Medicine Deficit" : "Register Clinic Credentials"}
+                    {isRequestModalOpen ? "Report Urgent Medicine Deficit" : "Register Partner Credentials"}
                   </h3>
                   <p className="text-xs text-[#3E492B]/70">
                     {isRequestModalOpen
-                      ? "Submit deficit requirements for priority automated matching."
-                      : "Register your health center to receive verified surplus allocations."}
+                      ? "Submit medicine deficit requests for partner matching."
+                      : "Register your charitable dispensary or NGO to receive verified surplus allocations."}
                   </p>
                 </div>
                 <button
@@ -342,11 +342,11 @@ export default function ClinicsPage() {
               <form onSubmit={handleFormSubmit} className="space-y-4 text-xs">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1 sm:col-span-2">
-                    <label className="font-medium text-[#3E492B]">Clinic / Health Center Name *</label>
+                    <label className="font-medium text-[#3E492B]">Dispensary / NGO Name *</label>
                     <input
                       type="text"
                       name="clinicName"
-                      placeholder="e.g. Community Health Center"
+                      placeholder="e.g. Seva Charitable Dispensary"
                       value={reqForm.clinicName}
                       onChange={handleInputChange}
                       className="w-full px-3 py-2 rounded-lg border border-[#DDD8CF] bg-white text-[#3E492B]"
@@ -381,7 +381,7 @@ export default function ClinicsPage() {
                   </div>
 
                   <div className="space-y-1">
-                    <label className="font-medium text-[#3E492B]">Contact Person / Medical Director *</label>
+                    <label className="font-medium text-[#3E492B]">Contact Person / Pharmacist or Director *</label>
                     <input
                       type="text"
                       name="contactPerson"
@@ -398,7 +398,7 @@ export default function ClinicsPage() {
                     <input
                       type="email"
                       name="email"
-                      placeholder="clinic@health.gov.in"
+                      placeholder="dispensary@partner-ngo.org"
                       value={reqForm.email}
                       onChange={handleInputChange}
                       className="w-full px-3 py-2 rounded-lg border border-[#DDD8CF] bg-white text-[#3E492B]"
@@ -476,7 +476,7 @@ export default function ClinicsPage() {
                     ) : isRequestModalOpen ? (
                       "Submit Shortage Request"
                     ) : (
-                      "Register Clinic Credentials"
+                      "Register Partner Credentials"
                     )}
                   </button>
                 </div>

@@ -38,7 +38,7 @@ export default function ContactPage() {
     setSubmitting(true);
     setTimeout(() => {
       setSubmitting(false);
-      setSuccessNotice("Thank you for reaching out! Our healthcare team will respond within 24 business hours.");
+      setSuccessNotice("Inquiry noted in browser preview. During the pilot phase, please email vitamend.org@gmail.com directly for urgent follow-up.");
       setFormData({ name: "", email: "", phone: "", subject: "", message: "" });
       setTimeout(() => setSuccessNotice(null), 5000);
     }, 1200);
@@ -46,7 +46,7 @@ export default function ContactPage() {
 
   const categories = [
     { id: "Donation", label: "Donation Inquiry", icon: Heart },
-    { id: "Clinic", label: "Clinic & Hospital Support", icon: Building2 },
+    { id: "Clinic", label: "Dispensary & NGO Support", icon: Building2 },
     { id: "Volunteer", label: "Volunteer Program", icon: Users },
     { id: "Media", label: "Media & Press", icon: Newspaper },
     { id: "General", label: "General Support", icon: HelpCircle },
@@ -64,7 +64,7 @@ export default function ContactPage() {
             We&apos;re Here to Help
           </h1>
           <p className="text-sm sm:text-base text-[#3E492B]/80 font-sans">
-            Connect with our medical operations team, donor assistance staff, or clinic coordination unit.
+            Connect with our pilot coordination team, donor assistance volunteers, or charitable dispensary and NGO partner desk.
           </p>
         </div>
 
@@ -218,8 +218,8 @@ export default function ContactPage() {
                   <Mail className="w-4 h-4 text-[#3E492B] shrink-0 mt-0.5" />
                   <div>
                     <span className="font-medium text-[#3E492B] block">Email Support</span>
-                    <a href="mailto:contact@vitamend.in" className="text-[#3E492B]/80 hover:underline font-medium">
-                      contact@vitamend.in
+                    <a href="mailto:vitamend.org@gmail.com" className="text-[#3E492B]/80 hover:underline font-medium">
+                      vitamend.org@gmail.com
                     </a>
                   </div>
                 </div>
@@ -227,9 +227,9 @@ export default function ContactPage() {
                 <div className="flex items-start gap-3 p-3.5 rounded-md bg-[#F5F2EC]/50 border border-[#DDD8CF]/60">
                   <MapPin className="w-4 h-4 text-[#3E492B] shrink-0 mt-0.5" />
                   <div>
-                    <span className="font-medium text-[#3E492B] block">Headquarters</span>
+                    <span className="font-medium text-[#3E492B] block">Pilot Coordination</span>
                     <span className="text-[#3E492B]/80 leading-relaxed block">
-                      Healthcare Supply Chain Hub, New Delhi, India
+                      New Delhi, India (Prototype Coordination Desk)
                     </span>
                   </div>
                 </div>
@@ -237,25 +237,25 @@ export default function ContactPage() {
                 <div className="flex items-start gap-3 p-3.5 rounded-md bg-[#F5F2EC]/50 border border-[#DDD8CF]/60">
                   <Clock className="w-4 h-4 text-[#3E492B] shrink-0 mt-0.5" />
                   <div>
-                    <span className="font-medium text-[#3E492B] block">Operating Hours</span>
+                    <span className="font-medium text-[#3E492B] block">Support Hours</span>
                     <span className="text-[#3E492B]/80">Mon - Sat: 09:00 AM - 07:00 PM IST</span>
-                    <span className="text-[10px] font-mono text-emerald-800 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200 block mt-1 w-max">
-                      Emergency Shortage Routing Active
+                    <span className="text-[10px] font-mono text-amber-800 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 block mt-1 w-max">
+                      Pilot Phase · Email Follow-Up Recommended
                     </span>
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* Google Maps Location Placeholder */}
+            {/* Pilot Coverage Note */}
             <div className="rounded-lg border border-[#DDD8CF] bg-white p-6 space-y-3">
               <span className="text-xs font-mono font-semibold uppercase tracking-wider text-[#3E492B]/70">
-                HQ LOCATION
+                PILOT REGION
               </span>
               <div className="h-40 rounded-md bg-[#F5F2EC] border border-[#DDD8CF] flex flex-col items-center justify-center text-center p-4 text-xs text-[#3E492B]/70">
                 <MapPin className="w-8 h-8 text-[#3E492B]/40 mb-2" />
-                <span className="font-serif font-medium text-[#3E492B] text-sm">New Delhi Logistics Center</span>
-                <span>Supply Chain & Verification Facility</span>
+                <span className="font-serif font-medium text-[#3E492B] text-sm">India Prototype Pilot</span>
+                <span>Digital verification &amp; NGO partner coordination</span>
               </div>
             </div>
           </div>

@@ -66,19 +66,19 @@ export default function VolunteerPage() {
       title: "Pickup Logistics Agent",
       icon: Truck,
       badge: "Field Ops",
-      desc: "Collect sealed surplus medicine donations from residential doorstep pickups and institutional hospital partners in your city.",
+      desc: "Coordinate collection of sealed surplus medicine donations from local residential pickups and partner drop-off points.",
     },
     {
       title: "Verification Inspector",
       icon: ShieldCheck,
       badge: "Quality Control",
-      desc: "Inspect intake packages at our regional storage hubs, checking temperature indicators and expiration threshold limits.",
+      desc: "Inspect intake packages against seal integrity and minimum 60-day expiration threshold requirements.",
     },
     {
       title: "Campus Ambassador",
       icon: GraduationCap,
       badge: "Student Leaders",
-      desc: "Lead medicine intake drives, awareness workshops, and clinic partnership campaigns across university campuses.",
+      desc: "Lead medicine awareness workshops, Jan Aushadhi education, and charitable dispensary partnership campaigns on campus.",
     },
   ];
 
@@ -156,20 +156,20 @@ export default function VolunteerPage() {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 text-xs text-[#3E492B]/80">
             <div className="p-5 rounded-md border border-[#DDD8CF] bg-[#F5F2EC]/40 space-y-2">
               <Award className="w-6 h-6 text-emerald-700" />
-              <h4 className="font-serif text-base font-medium text-[#3E492B]">Official Certification</h4>
-              <p className="leading-relaxed">Verifiable certificate of volunteer service detailing hours completed and lives impacted.</p>
+              <h4 className="font-serif text-base font-medium text-[#3E492B]">Volunteer Service Record</h4>
+              <p className="leading-relaxed">Digital volunteer record documenting intake review hours contributed to pilot coordination.</p>
             </div>
 
             <div className="p-5 rounded-md border border-[#DDD8CF] bg-[#F5F2EC]/40 space-y-2">
               <GraduationCap className="w-6 h-6 text-[#3E492B]" />
-              <h4 className="font-serif text-base font-medium text-[#3E492B]">Clinical Training</h4>
-              <p className="leading-relaxed">Workshops on digital pharmaceutical supply chains, medicine safety standards, and OCR verification.</p>
+              <h4 className="font-serif text-base font-medium text-[#3E492B]">Verification Orientation</h4>
+              <p className="leading-relaxed">Guidance on packaging inspection criteria, expiry checks, safe disposal rules, and OCR review workflows.</p>
             </div>
 
             <div className="p-5 rounded-md border border-[#DDD8CF] bg-[#F5F2EC]/40 space-y-2">
               <HeartHandshake className="w-6 h-6 text-amber-700" />
-              <h4 className="font-serif text-base font-medium text-[#3E492B]">Healthcare Network</h4>
-              <p className="leading-relaxed">Connect with leading clinical pharmacologists, health NGO directors, and medical mentors.</p>
+              <h4 className="font-serif text-base font-medium text-[#3E492B]">Partner Network</h4>
+              <p className="leading-relaxed">Collaborate with reviewing pharmacists, NGO coordinators, and charitable dispensary teams.</p>
             </div>
           </div>
         </div>

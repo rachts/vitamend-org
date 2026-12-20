@@ -62,7 +62,7 @@ export default function LiveCounters() {
     <div className="absolute bottom-10 left-1/2 -translate-x-1/2 flex gap-4 z-10">
       <AnimatedCounter value={stats.medicinesSaved} label="Medicines Saved" icon={Pill} color="text-blue-400" />
       <AnimatedCounter value={stats.familiesHelped} label="Families Helped" icon={Heart} color="text-rose-400" />
-      <AnimatedCounter value={stats.clinicsConnected} label="Clinics Connected" icon={Activity} color="text-emerald-400" />
+      <AnimatedCounter value={stats.clinicsConnected} label="Dispensaries Connected" icon={Activity} color="text-emerald-400" />
       <AnimatedCounter value={stats.carbonPrevented} label="Carbon Prevented (kg)" icon={Leaf} color="text-green-400" />
     </div>
   );

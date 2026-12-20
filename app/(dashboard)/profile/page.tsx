@@ -39,11 +39,11 @@ export default function ProfilePage() {
           </div>
           <h1 className="text-3xl font-serif font-medium text-[var(--text-primary)] tracking-tight">Practitioner Setup</h1>
           <p className="text-[var(--text-muted)] text-sm mt-1">
-            Manage institutional licensing parameters, cryptographic HMAC signoff keys, and regional dispensary authorization.
+            Manage practitioner profile parameters and regional charitable dispensary authorization details.
           </p>
         </div>
         <button className="btn-ghost flex items-center gap-2 text-xs h-9">
-          <BadgeCheck className="w-3.5 h-3.5" /> Verify CDSCO License
+          <BadgeCheck className="w-3.5 h-3.5" /> Check State Registration
         </button>
       </div>
 
@@ -69,7 +69,7 @@ export default function ProfilePage() {
         <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-card)] p-6 space-y-6">
           <div>
             <h3 className="text-sm font-serif font-medium text-[var(--text-primary)]">Institutional Identity & Location</h3>
-            <p className="text-xs text-[var(--text-muted)] mt-0.5">Updated changes are recorded on the public municipal verification ledger.</p>
+            <p className="text-xs text-[var(--text-muted)] mt-0.5">Saved changes update your practitioner profile details in the prototype platform.</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -94,12 +94,12 @@ export default function ProfilePage() {
               />
             </div>
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-[var(--text-secondary)]">CDSCO State Pharmacy Registration ID</label>
+              <label className="text-xs font-medium text-[var(--text-secondary)]">State Pharmacy Council Registration ID</label>
               <input
                 type="text"
                 value={regId}
                 onChange={(e) => setRegId(e.target.value)}
-                placeholder="MH-XXXXX-CDSCO-YYYY"
+                placeholder="e.g. MH-XXXXX"
                 className="w-full rounded-lg border border-[var(--border)] bg-transparent px-3 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-dark)]/20 font-mono text-xs"
               />
             </div>

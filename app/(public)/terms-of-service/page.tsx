@@ -20,21 +20,21 @@ export default function TermsOfServicePage() {
               Important Healthcare Notice
             </h2>
             <p className="text-sm text-[#1C1A14]">
-              VitaMend is a non-profit technology platform connecting surplus medicine donors with licensed clinics and verified charitable healthcare providers. VitaMend is not a licensed pharmacy, drug manufacturer, or medical practice. VitaMend does not provide medical advice, diagnosis, or treatment recommendations.
+              VitaMend is a prototype technology platform connecting surplus medicine donors with verified charitable dispensaries and NGO partners serving patients who cannot afford retail medicine prices. VitaMend is not a licensed pharmacy, drug manufacturer, or medical practice. VitaMend does not provide medical advice, diagnosis, or treatment recommendations.
             </p>
           </section>
 
           <section>
             <h2 className="text-xl font-serif text-[#2C3320] mb-3">1. Acceptance of Terms</h2>
             <p>
-              By accessing or using VitaMend, whether as a donor, healthcare volunteer, or receiving clinic representative, you agree to be bound by these Terms of Service. If you do not agree with these terms, you must not use the platform.
+              By accessing or using VitaMend, whether as a donor, healthcare volunteer, or receiving dispensary / NGO partner representative, you agree to be bound by these Terms of Service. If you do not agree with these terms, you must not use the platform.
             </p>
           </section>
 
           <section>
             <h2 className="text-xl font-serif text-[#2C3320] mb-3">2. Acceptable Use and Eligibility</h2>
             <p>
-              Users must be at least 18 years old to register an account or submit donations. Receiving institutions must be registered non-profit health organizations, charitable dispensaries, or certified community healthcare centers holding appropriate local health operational permissions.
+              Users must be at least 18 years old to register an account or submit donations. Receiving institutions must be verified charitable dispensaries, registered non-profit health organizations, or partner healthcare centers holding appropriate local operational and prescription dispensing permissions.
             </p>
           </section>
 
@@ -88,7 +88,7 @@ export default function TermsOfServicePage() {
               For legal inquiries, partnership requests, or operational questions:
             </p>
             <p className="mt-2 font-medium">
-              Email: <a href="mailto:contact@vitamend.in" className="text-[#2C3320] underline hover:text-[#3D4A2E]">contact@vitamend.in</a>
+              Email: <a href="mailto:vitamend.org@gmail.com" className="text-[#2C3320] underline hover:text-[#3D4A2E]">vitamend.org@gmail.com</a>
             </p>
           </section>
         </div>

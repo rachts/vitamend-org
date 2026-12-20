@@ -26,37 +26,37 @@ export const defaultFAQs: FAQItem[] = [
     category: "Verification",
     question: "How are donated medicines checked?",
     answer:
-      "When a photo of packaging is uploaded, our OCR system extracts the medicine name, batch number, and expiration date. Licensed pharmacists and verification personnel then physically examine every package to confirm seal integrity, storage condition, and packaging authenticity before intake.",
+      "When a packaging photo is uploaded, our Gemini Vision OCR pipeline extracts visible medicine name, batch number, and expiration date as advisory fields. Trained reviewers and pharmacists must manually verify seal integrity, expiry margin, and storage suitability before any item enters inventory.",
   },
   {
     category: "Recipients",
-    question: "Can I find a specific medicine?",
+    question: "Can I find a specific medicine or Jan Aushadhi generic?",
     answer:
-      "Yes. You can search verified surplus stock currently available in the network through our Available Medicines catalog. Certified community health clinics and registered non-profit dispensaries can request batches directly.",
+      "Verified surplus currently in the network appears in the Available Medicines catalog for verified charitable dispensaries and NGO partners to request. Patients seeking affordable everyday generics can also visit Pradhan Mantri Bhartiya Janaushadhi Kendras (20,149 centres across India as of 30 June 2026, offering medicines 50–80% cheaper than branded MRP).",
   },
   {
     category: "Recipients",
     question: "Who receives donated medicines?",
     answer:
-      "Medicines are routed exclusively to certified non-profit community health clinics, charitable dispensaries, and verified partner healthcare providers who dispense them to underserved patients under medical supervision.",
+      "Medicines are routed exclusively to verified charitable dispensaries and NGO partners serving poor and below-poverty-line patients free of charge. Schedule H and H1 prescription medicines are never handed directly from donor to patient and require a valid prescription at partner dispensaries.",
   },
   {
     category: "Verification",
     question: "What happens after I submit a donation?",
     answer:
-      "Your submission is recorded in our review queue with status 'Pending Verification'. A verification volunteer reviews your packaging photos and schedules intake or dropoff. Once verified, the medicine is admitted to available inventory and matched with clinic shortages.",
+      "Your submission enters our verification review queue (status 'under review'). A reviewer inspects your packaging photos and coordinates intake. Verified items move into available stock for allocation to charitable dispensaries and NGO partners.",
   },
   {
     category: "Safety",
-    question: "Does VitaMend provide medical advice?",
+    question: "Does VitaMend provide medical advice or replace pharmacy disposal?",
     answer:
-      "No. VitaMend is a non-profit logistics and redistribution technology platform. VitaMend is not a pharmacy and does not provide medical advice, diagnosis, prescribing, or clinical consultation. Patients must always consult a licensed doctor or pharmacist.",
+      "No. VitaMend is a prototype logistics and redistribution technology platform—not a pharmacy or clinical provider. Do not donate expired, broken-seal, or opened packs; follow CDSCO May 2025 medicine disposal guidance and CPCB biomedical waste rules instead.",
   },
 ];
 
 export function FAQSection({
   title = "Frequently Asked Questions",
-  subtitle = "Common questions regarding medicine eligibility, verification standards, and clinic allocation.",
+  subtitle = "Common questions regarding medicine eligibility, affordability context, verification standards, and partner dispensary allocation.",
   faqs = defaultFAQs,
   className = "",
 }: {
@@ -119,10 +119,10 @@ export function FAQSection({
       <div className="mt-10 text-center pt-6 border-t border-[#D8D2C4] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#5C5545]">
         <span>Have questions not answered here?</span>
         <a
-          href="mailto:contact@vitamend.in"
+          href="mailto:vitamend.org@gmail.com"
           className="font-medium text-[#1C1A14] underline hover:text-[#2C3320] transition-colors"
         >
-          contact@vitamend.in
+          vitamend.org@gmail.com
         </a>
       </div>
     </section>

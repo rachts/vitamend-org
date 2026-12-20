@@ -213,7 +213,7 @@ export default function InventoryPage() {
             Verified Medicine Inventory & Dispatch Hub
           </h1>
           <p className="text-[#3E492B]/80 text-sm mt-1 max-w-2xl font-sans">
-            Monitor verified medicine stock and coordinate safe delivery routing to partner community health clinics.
+            Monitor verified medicine stock and coordinate delivery routing to verified charitable dispensaries and NGO partners.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -385,11 +385,11 @@ export default function InventoryPage() {
           </div>
         </div>
 
-        {/* Clinic Need Requests Sidebar */}
+        {/* Partner Dispensary & NGO Requests Sidebar */}
         <div className="rounded-md border border-[#DDD8CF] bg-white p-6">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h3 className="text-sm font-serif font-medium text-[#3E492B]">Clinic Need Requests</h3>
+              <h3 className="text-sm font-serif font-medium text-[#3E492B]">Dispensary &amp; NGO Need Requests</h3>
               <p className="text-[11px] text-[#3E492B]/70 mt-0.5">Priority medicine routing queue</p>
             </div>
             <span className="text-[10px] font-mono bg-[#F5F2EC] text-[#3E492B]/70 px-2 py-0.5 rounded border border-[#DDD8CF]">0 ACTIVE</span>
@@ -398,7 +398,7 @@ export default function InventoryPage() {
             <Inbox className="w-8 h-8 mx-auto mb-2 text-[#3E492B]/40" />
             <p className="text-sm font-medium text-[#3E492B]">No urgent shortage requests</p>
             <p className="text-xs text-[#3E492B]/70 mt-1">
-              Partner clinics reporting critical shortages will appear here immediately.
+              Verified charitable dispensaries and NGO partners reporting shortages will appear here.
             </p>
           </div>
         </div>

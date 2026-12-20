@@ -27,7 +27,7 @@ const leadershipTeam = [
   {
     name: "Rachit Tiwari",
     role: "Founder",
-    bio: "Building VitaMend to bridge surplus medicine and underserved clinics through AI-powered verification.",
+    bio: "Building VitaMend to help sealed surplus medicines reach patients below the poverty line through verified charitable dispensaries and NGO partners.",
     image: "/founder_new.jpg",
   },
   {
@@ -62,7 +62,7 @@ export default function AboutPage() {
           </h1>
 
           <p className="text-base sm:text-lg text-[#3E492B]/80 leading-relaxed font-sans max-w-2xl mx-auto">
-            VitaMend is India&apos;s first AI-powered pharmaceutical redistribution platform. We bridge the gap between un-opened surplus medicine and underserved community health clinics.
+            VitaMend is a prototype AI-assisted pharmaceutical redistribution platform. We bridge sealed, unexpired surplus medicine to verified charitable dispensaries and NGO partners serving patients below the poverty line free.
           </p>
 
           <div className="pt-2 flex justify-center">
@@ -78,7 +78,7 @@ export default function AboutPage() {
             </div>
             <h2 className="text-2xl font-serif font-medium text-[#3E492B]">Our Mission</h2>
             <p className="text-sm text-[#3E492B]/80 leading-relaxed">
-              To eradicate preventable pharmaceutical waste and eliminate critical medicine shortages in primary health centers through automated computer vision verification and transparent logistics routing.
+              To reduce preventable waste of sealed, unexpired medicines while helping verified charitable dispensaries and NGO partners reach families who cannot afford retail MRP prices.
             </p>
           </div>
 
@@ -101,7 +101,7 @@ export default function AboutPage() {
             </span>
             <h2 className="text-3xl font-serif font-medium text-[#3E492B]">Why We Built VitaMend</h2>
             <p className="text-sm sm:text-base text-[#3E492B]/80 leading-relaxed">
-              Every year, vast quantities of un-opened, non-expired pharmaceuticals are discarded in urban hubs, while rural community health centers face critical deficits of essential antibiotics and chronic care medications.
+              Normal retail medicine prices are often too high for a person below the poverty line—leading families to skip doses or buy partial strips—while sealed, unexpired medicines go unused in cities. Although Jan Aushadhi Kendras provide generics 50–80% cheaper than branded MRP (20,149 kendras as of 30 June 2026, PIB/Parliament) and informal medicine banks exist in pockets, India has no organised nationwide system for verified household re-donation.
             </p>
           </div>
 
@@ -109,19 +109,19 @@ export default function AboutPage() {
             <div className="space-y-2">
               <h4 className="font-serif text-lg font-medium text-[#3E492B]">1. Safety First</h4>
               <p className="text-xs text-[#3E492B]/70 leading-relaxed">
-                Multi-layer verification combining AI OCR scanning with mandatory licensed pharmacist sign-offs.
+                Multi-layer workflow pairing Gemini Vision OCR extraction with mandatory human and pharmacist review.
               </p>
             </div>
             <div className="space-y-2">
               <h4 className="font-serif text-lg font-medium text-[#3E492B]">2. Full Transparency</h4>
               <p className="text-xs text-[#3E492B]/70 leading-relaxed">
-                Digital ledger ensuring every donated blister pack can be traced from donation to recipient clinic.
+                Recorded database audit trail tracking donated packs from submission to partner dispensary or NGO handoff.
               </p>
             </div>
             <div className="space-y-2">
-              <h4 className="font-serif text-lg font-medium text-[#3E492B]">3. Zero Biohazard Waste</h4>
+              <h4 className="font-serif text-lg font-medium text-[#3E492B]">3. Safe Disposal Guidance</h4>
               <p className="text-xs text-[#3E492B]/70 leading-relaxed">
-                Expired or invalid items are safely routed to authorized CPCB-compliant disposal partners.
+                Expired, broken-seal, or ineligible items are rejected and signposted to CDSCO May 2025 &amp; CPCB disposal guidance.
               </p>
             </div>
           </div>
@@ -135,16 +135,16 @@ export default function AboutPage() {
             </span>
             <h2 className="text-3xl font-serif font-medium text-[#3E492B]">4-Step Safety Verification Workflow</h2>
             <p className="text-xs sm:text-sm text-[#3E492B]/80">
-              How we guarantee authenticity and medical safety from donor intake to clinic dispatch.
+              How intake screening, human review, and partner dispensary routing operate from submission to handoff.
             </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-4">
             {[
-              { step: "01", title: "Donor Label Scan", desc: "Computer vision OCR extracts medicine name, batch, and expiry date.", icon: Cpu },
-              { step: "02", title: "Safety Cross-Check", desc: "Automated query against drug recall databases & safety criteria.", icon: ShieldCheck },
-              { step: "03", title: "Pharmacist Sign-Off", desc: "Licensed pharmacist reviews physical packaging integrity & batch lot.", icon: UserCheck },
-              { step: "04", title: "Priority Dispatch", desc: "Automated routing to verified clinics based on deficit urgency.", icon: Building2 },
+              { step: "01", title: "Donor Label Scan", desc: "Computer vision OCR extracts visible medicine name, batch, and expiry date.", icon: Cpu },
+              { step: "02", title: "Advisory Safety Screening", desc: "Checks 60-day minimum expiry buffer, duplicate batches, and manual review flags.", icon: ShieldCheck },
+              { step: "03", title: "Pharmacist Sign-Off", desc: "Pharmacist and trained reviewers verify physical packaging integrity and batch details.", icon: UserCheck },
+              { step: "04", title: "Dispensary & NGO Dispatch", desc: "Matched routing to verified charitable dispensaries and NGO partners.", icon: Building2 },
             ].map((s) => (
               <div key={s.step} className="p-5 rounded-md border border-[#DDD8CF] bg-[#F5F2EC]/50 space-y-3">
                 <div className="flex items-center justify-between">
@@ -256,7 +256,7 @@ export default function AboutPage() {
             <div className="space-y-4">
               {partnerOrganizations.length === 0 ? (
                 <div className="p-4 rounded-md border border-[#DDD8CF] bg-[#F5F2EC]/40 text-xs text-[#3E492B]/70 italic">
-                  Partner hospital and NGO networks onboarding under formal MoUs.
+                  Verified charitable dispensaries and NGO partner organisations onboarding under pilot MoUs.
                 </div>
               ) : (
                 partnerOrganizations.map((org) => (
@@ -275,14 +275,14 @@ export default function AboutPage() {
           </div>
         </div>
 
-        {/* Registration & Legal Compliance Details */}
+        {/* Registration & Prototype Governance Details */}
         <div id="cdsco" className="rounded-lg border border-[#DDD8CF] bg-white p-8 sm:p-10 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#DDD8CF]">
             <div>
               <span className="text-xs font-mono font-semibold uppercase tracking-wider text-[#3E492B]/70">
-                REGULATORY STANDARDS
+                PILOT GOVERNANCE
               </span>
-              <h3 className="text-2xl font-serif font-medium text-[#3E492B] mt-1">Legal Registration & Compliance</h3>
+              <h3 className="text-2xl font-serif font-medium text-[#3E492B] mt-1">Registration &amp; Regulatory Boundary</h3>
             </div>
             <TrustBadge variant="cdsco" size="lg" />
           </div>
@@ -299,10 +299,10 @@ export default function AboutPage() {
 
             <div className="space-y-2">
               <h4 className="font-serif text-base font-medium text-[#3E492B] flex items-center gap-1.5">
-                <Award className="w-4 h-4 text-[#3E492B]" /> CDSCO & CPCB Guidelines
+                <Award className="w-4 h-4 text-[#3E492B]" /> Regulatory Awareness &amp; Safe Disposal
               </h4>
               <p className="leading-relaxed">
-                Redistribution protocols are developed with reference to Central Drugs Standard Control Organization (CDSCO) packaging integrity standards and CPCB safe disposal directives.
+                VitaMend is a pilot prototype with no government certification or CDSCO approval. Real-world deployment would operate with licensed pharmacist partners and in alignment with the State Drugs Control authority—requiring valid prescriptions for Schedule H/H1 items at partner dispensaries and following CPCB &amp; CDSCO May 2025 disposal guidance for unusable items.
               </p>
             </div>
           </div>
@@ -315,7 +315,7 @@ export default function AboutPage() {
         <div className="rounded-lg border border-[#DDD8CF] bg-[#3E492B] text-white p-8 sm:p-12 text-center space-y-6">
           <h2 className="text-3xl sm:text-4xl font-serif font-medium">Join the Care Redistribution Network</h2>
           <p className="text-sm sm:text-base text-white/80 max-w-xl mx-auto font-sans">
-            Whether you are an individual donor, licensed pharmacist, or community clinic, your involvement saves lives.
+            Whether you are an individual donor, pharmacist, volunteer reviewer, or charitable dispensary or NGO partner, your help makes medicines more accessible.
           </p>
           <div className="flex flex-wrap justify-center gap-4 pt-2">
             <Link href="/donate" className="btn-primary bg-white text-[#3E492B] hover:bg-white/90 px-6 py-3 text-xs">

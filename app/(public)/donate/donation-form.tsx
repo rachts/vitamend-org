@@ -236,7 +236,7 @@ export default function DonationForm() {
       <div className="text-center mb-16">
         <h1 className="font-serif text-[var(--text-h1)] text-[var(--text-primary)] mb-4">Donate Medicines</h1>
         <p className="font-sans text-[var(--text-secondary)] text-lg max-w-2xl mx-auto">
-          Upload photos and our AI will automatically extract medicine details. Help us reduce medical waste and make healthcare accessible!
+          Upload packaging photos so AI label scanning can extract medicine details for pharmacist review—helping sealed, unexpired surplus reach patients who cannot afford retail prices via verified charitable dispensaries and NGO partners.
         </p>
       </div>
 
@@ -394,6 +394,7 @@ export default function DonationForm() {
 
           <div>
             <label className={labelClass}>Condition *</label>
+            <p className="text-xs text-[var(--text-muted)] mb-2">Only Unopened/Sealed items with 60+ days remaining expiry qualify for redistribution.</p>
             <div className="flex flex-col sm:flex-row gap-6 mt-4">
               {['Unopened/Sealed', 'Opened but unused', 'Partially used'].map((opt) => (
                 <label key={opt} className="flex items-center gap-3 cursor-pointer group">

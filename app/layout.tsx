@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     template: "%s | VitaMend",
   },
   description:
-    "Donate unused, unexpired medicines to verified clinics and NGOs. AI-assisted label scanning helps ensure safe redistribution to patients in need.",
+    "Donate unused, unexpired medicines to patients who cannot afford them, routed via verified charitable dispensaries and NGO partners with pharmacist review.",
   keywords: [
     "medicine donation",
     "medicine redistribution",
@@ -76,11 +76,11 @@ const jsonLd = {
   "url": "https://vitamend.in",
   "logo": "https://vitamend.in/icon.svg",
   "description":
-    "Pharmaceutical redistribution platform connecting unused surplus medicines with community health clinics and verified NGOs.",
+    "Prototype platform connecting unused sealed medicines with verified charitable dispensaries and NGO partners serving patients below the poverty line free.",
   "contactPoint": {
     "@type": "ContactPoint",
     "contactType": "support",
-    "email": "contact@vitamend.in",
+    "email": "vitamend.org@gmail.com",
     "availableLanguage": ["English", "Hindi"],
   },
 };
