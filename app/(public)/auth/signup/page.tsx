@@ -62,7 +62,7 @@ export default function SignUp() {
       
       const data = await res.json()
       
-      if (!data.success) {
+      if (!res.ok || !data.success) {
         throw new Error(data.message || "Account registration failed")
       }
 
@@ -105,7 +105,7 @@ export default function SignUp() {
             </span>
           </Link>
           <p className="text-[13px] text-[#64748B]">
-            Register a donor, volunteer, or charitable dispensary / NGO partner account.
+            Register a medicine donor or charitable dispensary / partner recipient account.
           </p>
         </div>
 
@@ -158,8 +158,18 @@ export default function SignUp() {
               >
                 <option value="donor">I want to donate medicines</option>
                 <option value="recipient">I represent a charitable dispensary / partner recipient</option>
-                <option value="ngo">I represent an NGO</option>
               </select>
+              <p className="text-[11px] text-[#64748B] leading-relaxed">
+                Applying to volunteer? Use{" "}
+                <Link href="/volunteer" className="text-[#0F766E] hover:underline font-medium">
+                  Volunteer Onboarding
+                </Link>
+                . Institutional NGO verification requests can also be submitted via{" "}
+                <Link href="/clinics" className="text-[#0F766E] hover:underline font-medium">
+                  Dispensary &amp; NGO Partner Intake
+                </Link>
+                .
+              </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">

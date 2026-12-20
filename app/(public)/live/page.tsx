@@ -54,7 +54,7 @@ export default function LivingSupplyChainPage() {
         <LiveCounters />
 
         {/* Title Overlay */}
-        <div className="absolute top-8 left-1/2 -translate-x-1/2 text-center pointer-events-auto">
+        <div className="absolute top-20 left-1/2 -translate-x-1/2 text-center pointer-events-auto w-full px-4">
           <h1 className="text-3xl font-serif tracking-tight text-white/90">
             The Living Supply Chain
           </h1>

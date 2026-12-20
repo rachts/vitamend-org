@@ -7,15 +7,15 @@ interface PreflightCheck {
   id: string;
   name: string;
   description: string;
-  status: "pass" | "warn" | "fail";
+  status: "pass" | "warn" | "warning" | "fail";
   details: string;
   estimatedFixTime?: string;
 }
 
 interface PreflightResponse {
   timestamp: string;
-  overallStatus: "ALL_GREEN" | "NEEDS_REVIEW";
-  isDemoModeActive: boolean;
+  overallStatus: "ALL_GREEN" | "DEGRADED" | "NEEDS_REVIEW";
+  isDemoModeActive?: boolean;
   checks: PreflightCheck[];
 }
 
@@ -42,7 +42,7 @@ export default function PreflightChecklistPage() {
     runDiagnostics()
   }, [])
 
-  const getStatusBadge = (status: "pass" | "warn" | "fail") => {
+  const getStatusBadge = (status: PreflightCheck["status"]) => {
     switch (status) {
       case "pass":
         return (
@@ -51,9 +51,10 @@ export default function PreflightChecklistPage() {
           </span>
         )
       case "warn":
+      case "warning":
         return (
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-bold bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A]">
-            <AlertTriangle className="h-4 w-4 text-[#B45309]" /> NOTICE / DEV MODE
+            <AlertTriangle className="h-4 w-4 text-[#B45309]" /> NOTICE / REVIEW
           </span>
         )
       case "fail":
@@ -105,8 +106,8 @@ export default function PreflightChecklistPage() {
           <div className="bg-white p-5 rounded-lg border border-[#E2E8F0] shadow-xs flex items-center justify-between">
             <div>
               <span className="text-[11px] font-mono uppercase text-[#64748B] block">Overall Readiness</span>
-              <span className={`font-heading font-extrabold text-lg mt-1 block ${data?.overallStatus === "ALL_GREEN" ? "text-[#0F766E]" : "text-slate-800"}`}>
-                {loading ? "Analyzing..." : data?.overallStatus === "ALL_GREEN" ? "100% DEMO READY" : "OPERATIONAL READY"}
+              <span className={`font-heading font-extrabold text-lg mt-1 block ${data?.overallStatus === "ALL_GREEN" ? "text-[#0F766E]" : data?.checks.some((c) => c.status === "fail") ? "text-[#DC2626]" : "text-[#B45309]"}`}>
+                {loading ? "Analyzing..." : data?.overallStatus === "ALL_GREEN" ? "100% DEMO READY" : data?.checks.some((c) => c.status === "fail") ? "ACTION REQUIRED" : "DEGRADED (REVIEW)"}
               </span>
             </div>
             <ShieldCheck className={`h-8 w-8 ${data?.overallStatus === "ALL_GREEN" ? "text-[#0F766E]" : "text-[#B45309]"}`} />
@@ -177,7 +178,7 @@ export default function PreflightChecklistPage() {
         {/* Action Bottom Bar */}
         <div className="mt-8 bg-[#0F172A] rounded-lg p-6 text-white flex flex-col sm:flex-row items-center justify-between gap-4">
           <div>
-            <h4 className="font-heading font-bold text-base">All Systems Calibrated for Live Hackathon / Investor Presentation</h4>
+            <h4 className="font-heading font-bold text-base text-white">All Systems Calibrated for Live Hackathon / Investor Presentation</h4>
             <p className="text-xs text-slate-300 mt-1 font-body">
               All intake parameters nominal. Launch the 3-minute structured walkthrough or open the interactive OCR testing bench.
             </p>

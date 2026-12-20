@@ -59,7 +59,7 @@ export default function LiveCounters() {
   const stats = useSupplyChainStore((state) => state.stats);
 
   return (
-    <div className="absolute bottom-10 left-1/2 -translate-x-1/2 flex gap-4 z-10">
+    <div className="absolute bottom-4 sm:bottom-8 left-1/2 -translate-x-1/2 flex flex-wrap justify-center gap-3 sm:gap-4 z-10 w-[95vw] max-w-3xl">
       <AnimatedCounter value={stats.medicinesSaved} label="Medicines Saved" icon={Pill} color="text-blue-400" />
       <AnimatedCounter value={stats.familiesHelped} label="Families Helped" icon={Heart} color="text-rose-400" />
       <AnimatedCounter value={stats.clinicsConnected} label="Dispensaries Connected" icon={Activity} color="text-emerald-400" />

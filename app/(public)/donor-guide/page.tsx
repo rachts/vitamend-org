@@ -173,7 +173,7 @@ export default function DonorGuidePage() {
 
         {/* CTA Banner */}
         <div className="rounded-lg border border-[#D8D2C4] bg-[#2C3320] text-white p-8 sm:p-12 text-center space-y-6">
-          <h2 className="text-3xl sm:text-4xl font-serif font-medium">Ready to Donate Your Surplus Medicine?</h2>
+          <h2 className="text-3xl sm:text-4xl font-serif font-medium text-white">Ready to Donate Your Surplus Medicine?</h2>
           <p className="text-sm sm:text-base text-[#EDE9DF] max-w-xl mx-auto font-sans leading-relaxed">
             Check your medicine eligibility and submit your donation details to begin verification.
           </p>
