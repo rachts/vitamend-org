@@ -60,7 +60,7 @@ export default function AiDisclosurePage() {
             <ul className="list-disc pl-5 space-y-2 text-[#5C5545] mt-2">
               <li>Donors review and correct every field before submitting their donation.</li>
               <li>Pharmacists and trained verification staff inspect physical packaging prior to inventory admission.</li>
-              <li>Every physical shipment is cross-verified against verified packaging details before delivery to recipient clinics.</li>
+              <li>Every physical shipment is cross-verified against verified packaging details before delivery to verified charitable dispensaries and NGO partners.</li>
             </ul>
           </section>
 
@@ -70,7 +70,7 @@ export default function AiDisclosurePage() {
               If you have questions about our technology or wish to report an OCR discrepancy:
             </p>
             <p className="mt-2 font-medium">
-              Email: <a href="mailto:contact@vitamend.in" className="text-[#2C3320] underline hover:text-[#3D4A2E]">contact@vitamend.in</a>
+              Email: <a href="mailto:vitamend.org@gmail.com" className="text-[#2C3320] underline hover:text-[#3D4A2E]">vitamend.org@gmail.com</a>
             </p>
           </section>
         </div>

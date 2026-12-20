@@ -20,7 +20,11 @@ describe("middleware authentication boundaries", () => {
     expect(response.status).toBe(403);
     expect(response.headers.get("access-control-allow-origin")).toBeNull();
     expect(response.headers.get("access-control-allow-credentials")).toBeNull();
-    expect(response.headers.get("x-content-type-options")).toBe("nosniff");
+    // Static security headers are consolidated into next.config.mjs headers() to avoid duplicates
+    expect(response.headers.get("x-content-type-options")).toBeNull();
+    expect(response.headers.get("x-frame-options")).toBeNull();
+    expect(response.headers.get("referrer-policy")).toBeNull();
+    expect(response.headers.get("permissions-policy")).toBeNull();
   });
 
   it("keeps Auth.js callback and signed webhook handling in their owning routes", () => {
@@ -44,5 +48,37 @@ describe("middleware authentication boundaries", () => {
     expect(pageMatcher.test("/_next/static/chunk.js")).toBe(false);
     expect(pageMatcher.test("/icons/logo.svg")).toBe(false);
     expect(pageMatcher.test("/dashboard")).toBe(true);
+  });
+
+  it("escapes asset extension dot so pseudo-asset paths are protected", () => {
+    const pageMatcher = new RegExp(`^${config.matcher[1]}$`);
+    // Protected route paths with extensions glued without a literal dot must match and NOT skip middleware
+    expect(pageMatcher.test("/admin/xyzpng")).toBe(true);
+    expect(pageMatcher.test("/settings/profilejpg")).toBe(true);
+    expect(pageMatcher.test("/dashboard/areportpdf")).toBe(true);
+
+    // Unauthenticated requests are treated as protected and redirected
+    expect(run("/admin/xyzpng").headers.get("location")).toContain("/auth/signin");
+    expect(run("/settings/profilejpg").headers.get("location")).toContain("/auth/signin");
+    expect(run("/dashboard/areportpdf").headers.get("location")).toContain("/auth/signin");
+
+    // Real static assets with literal dot boundary must correctly skip middleware
+    expect(pageMatcher.test("/logo.png")).toBe(false);
+    expect(pageMatcher.test("/favicon.ico")).toBe(false);
+  });
+
+  it("consolidates security headers into next.config.mjs with strict-origin-when-cross-origin", async () => {
+    const nextConfig = (await import("@/next.config.mjs")).default;
+    expect(nextConfig.headers).toBeDefined();
+    const headerRules = await nextConfig.headers!();
+    const globalRule = headerRules.find((r: { source: string }) => r.source === "/:path*");
+    expect(globalRule).toBeDefined();
+    const headersMap = Object.fromEntries(
+      globalRule!.headers.map((h: { key: string; value: string }) => [h.key.toLowerCase(), h.value])
+    );
+    expect(headersMap["x-content-type-options"]).toBe("nosniff");
+    expect(headersMap["x-frame-options"]).toBe("DENY");
+    expect(headersMap["referrer-policy"]).toBe("strict-origin-when-cross-origin");
+    expect(headersMap["permissions-policy"]).toBe("camera=(self)");
   });
 });

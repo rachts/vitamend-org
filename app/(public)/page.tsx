@@ -17,9 +17,10 @@ export default async function HomePage() {
   try {
     await connectMongoose();
     const [meds, vols, dists] = await Promise.all([
-      Medicine.countDocuments(),
-      User.countDocuments({ role: "volunteer" }),
-      Distribution.countDocuments({ status: "delivered" }),
+      Medicine.countDocuments({ status: { $in: ["approved", "distributed"] }, isDemo: { $ne: true } }),
+      User.countDocuments({ role: "volunteer", isDemo: { $ne: true } }),
+      // Authoritative source of truth: Distribution tracks completed deliveries with full audit trail.
+      Distribution.countDocuments({ status: "delivered", isDemo: { $ne: true } }),
     ]);
     medicinesCount = meds;
     volunteersCount = vols;
@@ -34,12 +35,16 @@ export default async function HomePage() {
       <section className="relative w-full bg-[#F5F2EC] border-b border-[#D8D2C4] pt-32 pb-20 px-4 sm:px-6 lg:px-8">
         <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           <div className="lg:col-span-7 flex flex-col gap-6">
-            <h1 className="font-serif text-[clamp(2.5rem,5vw,4.5rem)] text-[#1C1A14] font-normal leading-[1.1]">
-              Donate Unused Medicines to Community Clinics
+            <span className="inline-flex w-fit items-center rounded-md border border-[#D8D2C4] bg-[#EDE9DF] px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-[#5C5545]">
+              Prototype Pilot · Pharmacist-Reviewed Redistribution
+            </span>
+
+            <h1 className="font-serif text-[clamp(2.4rem,4.7vw,4.25rem)] text-[#1C1A14] font-normal leading-[1.1]">
+              Donate Unused Medicines to Patients Who Cannot Afford Them
             </h1>
 
             <p className="font-sans text-base sm:text-lg text-[#5C5545] max-w-xl leading-relaxed">
-              VitaMend scans packaging labels, verifies unexpired sealed medicines, and connects surplus pharmaceuticals with verified non-profit clinics and dispensaries across India.
+              For families below the poverty line, ordinary retail medicine prices are too high—forcing skipped doses or partial strips while sealed surplus goes unused in cities. VitaMend pairs AI label scanning with pharmacist review to route sealed, unexpired medicines to verified charitable dispensaries and NGO partners serving poor patients free.
             </p>
 
             <div className="pt-1">
@@ -57,7 +62,7 @@ export default async function HomePage() {
                 Register as Volunteer
               </Link>
               <Link href="/clinics" className="bg-white border border-[#D8D2C4] text-[#1C1A14] px-5 py-3 rounded-md text-sm font-medium hover:bg-[#EDE9DF] transition-colors">
-                Partner Health Clinics
+                Partner Dispensaries &amp; NGOs
               </Link>
             </div>
 
@@ -106,10 +111,17 @@ export default async function HomePage() {
                 <span>Clear batch numbers and manufacturing details.</span>
               </li>
               <li className="flex items-start gap-2">
+                <span className="text-emerald-700 font-bold">✓</span>
+                <span>Schedule H/H1 prescription drugs go only to dispensaries that require a valid prescription.</span>
+              </li>
+              <li className="flex items-start gap-2">
                 <span className="text-red-600 font-bold">✕</span>
-                <span>No opened syrups, loose tablets, or controlled narcotics.</span>
+                <span>No opened syrups, loose tablets, cold-chain items without logs, or Schedule X narcotics (rejected by intake policy &amp; manual review).</span>
               </li>
             </ul>
+            <p className="text-xs text-[#5C5545] mb-3 leading-relaxed">
+              Expired or unsealed items? Follow CDSCO May 2025 disposal guidance—do not donate them.
+            </p>
             <Link
               href="/donor-guide"
               className="inline-block text-xs font-medium text-[#2C3320] underline hover:text-[#3D4A2E]"
@@ -120,7 +132,70 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* SECTION 2: LIVE OCR DEMO */}
+      {/* SECTION 2: THE AFFORDABILITY & ACCESS GAP IN INDIA */}
+      <section className="w-full bg-white py-16 px-4 sm:px-6 lg:px-8 border-b border-[#D8D2C4]">
+        <div className="max-w-[1200px] mx-auto space-y-10">
+          <div className="max-w-3xl space-y-2">
+            <span className="font-mono text-xs uppercase tracking-wider text-[#5C5545]">
+              Why VitaMend Exists
+            </span>
+            <h2 className="font-serif text-3xl sm:text-4xl text-[#1C1A14]">
+              When Everyday Medicine Prices Keep Treatment Out of Reach
+            </h2>
+            <p className="font-sans text-sm sm:text-base text-[#5C5545] leading-relaxed">
+              Normal medicine prices at retail MRP are too high for a person below the poverty line to afford—leaving families to skip doses or buy partial strips while sealed packs go unused elsewhere.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="bg-[#F5F2EC] border border-[#D8D2C4] rounded-lg p-6 flex flex-col gap-3">
+              <h3 className="font-serif text-lg text-[#1C1A14]">
+                The Out-of-Pocket Affordability Burden
+              </h3>
+              <p className="font-sans text-sm text-[#5C5545] leading-relaxed flex-1">
+                Paying out of pocket for full medicine strips forces low-income households to delay care, split doses, or leave chronic prescriptions unfinished.
+              </p>
+              <p className="text-[11px] text-[#5C5545] border-t border-[#D8D2C4] pt-3 leading-relaxed">
+                Source: Households bore 42.7% of total health expenditure out of pocket in 2023–24 (National Health Accounts), with outpatient medicines historically around three-fifths of out-of-pocket spend (2017–18 national survey).
+              </p>
+            </div>
+
+            <div className="bg-[#F5F2EC] border border-[#D8D2C4] rounded-lg p-6 flex flex-col gap-3">
+              <h3 className="font-serif text-lg text-[#1C1A14]">
+                Start with Jan Aushadhi &amp; Public Supply
+              </h3>
+              <p className="font-sans text-sm text-[#5C5545] leading-relaxed flex-1">
+                Jan Aushadhi makes generics 50–80% cheaper than branded MRP alongside free essential drugs in public clinics—but the exact medicine is not always in stock, and not everyone knows or can reach a kendra.
+              </p>
+              <a
+                href="https://janaushadhi.gov.in"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-xs font-medium text-[#2C3320] underline hover:text-[#3D4A2E]"
+              >
+                Find Jan Aushadhi Kendras (janaushadhi.gov.in) →
+              </a>
+              <p className="text-[11px] text-[#5C5545] border-t border-[#D8D2C4] pt-3 leading-relaxed">
+                Source: 20,149 kendras stocking 2,110 medicines and 315 surgicals across India as of 30 June 2026 (PIB / Parliament 2026).
+              </p>
+            </div>
+
+            <div className="bg-[#F5F2EC] border border-[#D8D2C4] rounded-lg p-6 flex flex-col gap-3">
+              <h3 className="font-serif text-lg text-[#1C1A14]">
+                Bridging Sealed Surplus Responsibly
+              </h3>
+              <p className="font-sans text-sm text-[#5C5545] leading-relaxed flex-1">
+                Donation happens informally in pockets of India (such as Medicine Baba, local NGOs, and medicine banks), yet India has no organised, verified nationwide system checking batch/expiry and tracking handoff—while CDSCO&apos;s May 2025 guidance covers retail disposal take-back, not household redistribution.
+              </p>
+              <p className="text-[11px] text-[#5C5545] border-t border-[#D8D2C4] pt-3 leading-relaxed">
+                Pilot scope: VitaMend is an early prototype. Real-world deployment would operate with licensed pharmacist partners in alignment with the State Drugs Control authority, routing verified packs only to verified charitable dispensaries and NGO partners.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 3: LIVE OCR DEMO */}
       <section className="w-full bg-[#EDE9DF] py-20 px-4 sm:px-6 lg:px-8 border-b border-[#D8D2C4]">
         <div className="max-w-[1100px] mx-auto flex flex-col items-center">
           <div className="mb-10 text-center max-w-2xl">
@@ -128,7 +203,7 @@ export default async function HomePage() {
               Test Medicine Packaging Label Scanning
             </h2>
             <p className="font-sans text-sm sm:text-base text-[#5C5545]">
-              Upload a photograph of medicine packaging. Our OCR pipeline extracts the brand name, batch code, and expiry date for pharmacist review.
+              Upload a photograph of medicine packaging. Our Gemini Vision OCR pipeline extracts visible medicine details, batch number, and expiry date for mandatory pharmacist review—never automated approval.
             </p>
           </div>
           <div className="w-full">
@@ -137,7 +212,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* SECTION 3: HOW VITAMEND REDISTRIBUTES MEDICINE */}
+      {/* SECTION 4: HOW VITAMEND REDISTRIBUTES MEDICINE */}
       <section className="w-full bg-[#F5F2EC] py-20 px-4 sm:px-6 lg:px-8 border-b border-[#D8D2C4]">
         <div className="max-w-[1100px] mx-auto flex flex-col items-center">
           <div className="mb-14 text-center max-w-2xl">
@@ -145,7 +220,7 @@ export default async function HomePage() {
               How the Redistribution Process Works
             </h2>
             <p className="text-sm sm:text-base text-[#5C5545]">
-              Every donated medicine follows a verifiable audit trail from donor submission to clinic dispensing.
+              Every donated medicine follows an audited intake and review trail from donor submission to verified charitable dispensary or NGO handoff.
             </p>
           </div>
 
@@ -154,25 +229,25 @@ export default async function HomePage() {
               {
                 step: "Step 01",
                 title: "Donor Submission",
-                desc: "Donors upload packaging photographs and enter medicine information, batch details, and pickup location.",
+                desc: "Donors upload packaging photographs and confirm sealed condition, expiry date, and pickup or drop-off details.",
                 icon: <UploadCloud size={40} className="text-[#2C3320]" strokeWidth={1.5} />,
               },
               {
                 step: "Step 02",
                 title: "Pharmacist Verification",
-                desc: "Licensed pharmacists and volunteers inspect packaging photos and physical seals against safety standards.",
+                desc: "Gemini Vision OCR extracts visible label fields while qualified pharmacists and reviewers check packaging photos and physical seals.",
                 icon: <FileCheck size={40} className="text-[#2C3320]" strokeWidth={1.5} />,
               },
               {
                 step: "Step 03",
-                title: "Clinic Allocation",
-                desc: "Verified stock is matched against documented shortages submitted by certified community health clinics.",
+                title: "Dispensary & NGO Allocation",
+                desc: "Verified stock is matched against documented medicine needs submitted by verified charitable dispensaries and NGO partners serving poor patients free.",
                 icon: <Network size={40} className="text-[#2C3320]" strokeWidth={1.5} />,
               },
               {
                 step: "Step 04",
-                title: "Logistics and Delivery",
-                desc: "Shipments are dispatched with delivery manifests, ensuring safe custody until handed to certified medical staff.",
+                title: "Logistics and Dispensing",
+                desc: "Shipments carry recorded custody details to partner dispensaries, where Schedule H/H1 medicines are dispensed only against a valid prescription.",
                 icon: <Truck size={40} className="text-[#2C3320]" strokeWidth={1.5} />,
               },
             ].map((card, i) => (
@@ -206,7 +281,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* SECTION 4: SAFETY & STANDARDS */}
+      {/* SECTION 5: SAFETY & STANDARDS */}
       <section className="w-full bg-[#F5F2EC] py-20 px-4 sm:px-6 lg:px-8 border-b border-[#D8D2C4]">
         <div className="max-w-[1100px] mx-auto grid grid-cols-1 md:grid-cols-3 gap-8">
           <div className="flex flex-col gap-3 border-t border-[#D8D2C4] pt-6">
@@ -215,43 +290,43 @@ export default async function HomePage() {
               Mandatory Expiry Screening
             </h3>
             <p className="font-sans text-sm text-[#5C5545] leading-relaxed">
-              Medicines expiring within 60 days are systematically excluded from intake to guarantee sufficient dispensing life for partner clinics.
+              Medicines expiring within 60 days—or missing clear batch and expiry dates—are excluded from intake so partner dispensaries have usable dispensing time.
             </p>
           </div>
 
           <div className="flex flex-col gap-3 border-t border-[#D8D2C4] pt-6">
             <Activity size={24} className="text-[#2C3320]" />
             <h3 className="font-serif text-lg text-[#1C1A14]">
-              Licensed Clinic Allocation
+              Prescription-Gated Dispensary Handoff
             </h3>
             <p className="font-sans text-sm text-[#5C5545] leading-relaxed">
-              Prescription pharmaceuticals are never dispensed directly to individual consumers. All stock flows through certified healthcare clinics.
+              Schedule H and H1 prescription medicines are never given directly to patients by donors. Stock flows through verified charitable dispensaries and NGO partners requiring a valid prescription.
             </p>
           </div>
 
           <div className="flex flex-col gap-3 border-t border-[#D8D2C4] pt-6">
             <Building2 size={24} className="text-[#2C3320]" />
             <h3 className="font-serif text-lg text-[#1C1A14]">
-              Safe Biohazard Disposal
+              Safe Biohazard &amp; Take-Back Disposal
             </h3>
             <p className="font-sans text-sm text-[#5C5545] leading-relaxed">
-              Damaged, broken seal, or recalled batches are routed to licensed biomedical waste facilities in accordance with CPCB environmental directives.
+              Damaged, unsealed, or expired medicines are ineligible for redistribution. Dispose of them responsibly via CDSCO May 2025 medicine take-back guidance and CPCB biomedical waste rules—never household trash.
             </p>
           </div>
         </div>
       </section>
 
-      {/* SECTION 5: FAQS */}
+      {/* SECTION 6: FAQS */}
       <FAQSection />
 
-      {/* SECTION 6: ACTION CALLOUT BANNER */}
+      {/* SECTION 7: ACTION CALLOUT BANNER */}
       <section className="w-full bg-[#F5F2EC] py-16 px-4 sm:px-6 lg:px-8">
         <div className="max-w-[1100px] mx-auto rounded-lg border border-[#D8D2C4] bg-[#2C3320] text-white p-8 sm:p-12 text-center space-y-6">
           <h2 className="text-3xl sm:text-4xl font-serif font-medium">
-            Support Community Medicine Redistribution
+            Turn Sealed Surplus into Free Care for Patients Who Need It
           </h2>
           <p className="text-sm sm:text-base text-[#EDE9DF] max-w-xl mx-auto font-sans leading-relaxed">
-            Donate unopened surplus medications, register as a volunteer verification partner, or submit clinic inventory requests.
+            Donate unopened, unexpired medicines, volunteer for packaging verification review, or submit medicine requests for your charitable dispensary or NGO.
           </p>
           <div className="flex flex-wrap justify-center gap-3 pt-2">
             <Link href="/donate" className="bg-white text-[#2C3320] hover:bg-[#F5F2EC] px-5 py-2.5 rounded-md text-sm font-medium transition-colors">
@@ -261,7 +336,7 @@ export default async function HomePage() {
               Register as Volunteer
             </Link>
             <Link href="/clinics" className="border border-white/40 text-white hover:bg-white/10 px-5 py-2.5 rounded-md text-sm font-medium transition-colors">
-              Partner Clinic Portal
+              Partner Dispensaries &amp; NGOs
             </Link>
           </div>
         </div>

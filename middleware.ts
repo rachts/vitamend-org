@@ -16,12 +16,6 @@ export default auth(function middleware(req) {
       ? new NextResponse(null, { status: 204 })
       : NextResponse.next();
 
-  // Security headers
-  response.headers.set("X-Content-Type-Options", "nosniff");
-  response.headers.set("X-Frame-Options", "DENY");
-  response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
-  response.headers.set("Permissions-Policy", "camera=(self)");
-
   // APIs are same-origin: do not advertise credentialed cross-origin access.
   if (isApi) return response;
 
@@ -53,5 +47,6 @@ export default auth(function middleware(req) {
 });
 
 export const config = {
+  // Escaped dots ensure pseudo-asset paths like /admin/xyzpng cannot bypass middleware
   matcher: ["/api/:path*", "/((?!api/|_next/|favicon\\.ico|sitemap\\.xml|robots\\.txt|.*\\.(?:png|jpg|jpeg|gif|svg|webp|avif|ico|css|js|map|woff|woff2|ttf|pdf|webmanifest)$).*)"],
 };

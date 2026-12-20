@@ -9,7 +9,7 @@
 /.next-dev/
 /out/
 /build
-.dist/
+/dist/
 
 # Testing
 /coverage
@@ -40,13 +40,13 @@ yarn-error.log*
 .env.development.local
 .env.test.local
 .env.production.local
+.env*.local
 
 # Vercel
 .vercel
 
 # TypeScript
 *.tsbuildinfo
-next-env.d.ts
 
 # Build caches
 .eslintcache
@@ -54,7 +54,7 @@ next-env.d.ts
 .cache/
 
 # Credentials & secrets
-/.opencode/omnirush/inbox/
+.opencode/
 ocr-service/gcp-credentials.json
 
 # Reports

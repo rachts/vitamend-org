@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { donationSchema, parseDonationExpiry, packagingImageSchema } from "../lib/donation-contract";
+import { donationSchema, parseDonationExpiry, packagingImageSchema, hasMinimumShelfLife, MIN_SHELF_LIFE_DAYS } from "../lib/donation-contract";
 
 describe("donation payload contract", () => {
   it("accepts month-only expiry without inventing a printed day", () => {
@@ -20,5 +20,64 @@ describe("donation payload contract", () => {
     expect(packagingImageSchema.safeParse({ data: "/9j/AA==", mimeType: "image/jpeg" }).success).toBe(true);
     expect(packagingImageSchema.safeParse({ data: "/9j/AA==", mimeType: "image/png" }).success).toBe(false);
     expect(packagingImageSchema.safeParse({ data: "A".repeat(800_000), mimeType: "image/jpeg" }).success).toBe(false);
+  });
+
+  describe("60-day minimum shelf life enforcement", () => {
+    const fixedNow = new Date("2026-06-01T00:00:00.000Z");
+
+    it("exports MIN_SHELF_LIFE_DAYS as 60", () => {
+      expect(MIN_SHELF_LIFE_DAYS).toBe(60);
+    });
+
+    it("passes when expiry is 61 days out", () => {
+      // June 1 to August 1 is 61 days (30 in June + 31 in July)
+      expect(hasMinimumShelfLife("2026-08-01", fixedNow)).toBe(true);
+    });
+
+    it("fails when expiry is 59 days out", () => {
+      // June 1 to July 30 is 59 days
+      expect(hasMinimumShelfLife("2026-07-30", fixedNow)).toBe(false);
+    });
+
+    it("fails when already expired", () => {
+      expect(hasMinimumShelfLife("2026-05-15", fixedNow)).toBe(false);
+      expect(hasMinimumShelfLife("2020-01-01", fixedNow)).toBe(false);
+    });
+
+    it("passes for month-only expiry 3+ months out (e.g. 03/2027)", () => {
+      expect(hasMinimumShelfLife("03/2027", fixedNow)).toBe(true);
+    });
+
+    it("fails for month-only expiring next month", () => {
+      // Relative to June 15, 2026, next month is July 2026 (07/2026 ends July 31 23:59:59 = 46 days away)
+      const midMonthNow = new Date("2026-06-15T00:00:00.000Z");
+      expect(hasMinimumShelfLife("07/2026", midMonthNow)).toBe(false);
+    });
+
+    it("fails for invalid date format", () => {
+      expect(hasMinimumShelfLife("invalid-date", fixedNow)).toBe(false);
+      expect(hasMinimumShelfLife("", fixedNow)).toBe(false);
+      expect(hasMinimumShelfLife("13/2027", fixedNow)).toBe(false);
+    });
+
+    it("enforces 60-day minimum shelf life within donationSchema validation", () => {
+      const validPayload = {
+        medicineName: "Paracetamol",
+        quantity: 10,
+        expiryDate: "12/2030",
+      };
+      expect(donationSchema.safeParse(validPayload).success).toBe(true);
+
+      const expiredPayload = {
+        medicineName: "Paracetamol",
+        quantity: 10,
+        expiryDate: "2020-01-01",
+      };
+      const result = donationSchema.safeParse(expiredPayload);
+      expect(result.success).toBe(false);
+      if (!result.success) {
+        expect(result.error.issues.some((i) => i.message.includes("60 days"))).toBe(true);
+      }
+    });
   });
 });

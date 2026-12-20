@@ -9,6 +9,7 @@ export interface IVerificationLog extends Document {
   status: typeof LogStatus[number];
   details: unknown;
   confidence: number;
+  isDemo?: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -20,6 +21,7 @@ const VerificationLogSchema = new Schema<IVerificationLog>(
     status: { type: String, enum: LogStatus, required: true },
     details: { type: Schema.Types.Mixed },
     confidence: { type: Number },
+    isDemo: { type: Boolean, default: false, index: true },
   },
   { timestamps: true }
 );

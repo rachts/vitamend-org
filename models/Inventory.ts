@@ -1,3 +1,16 @@
+/**
+ * WAREHOUSE STATE TRACKER: Inventory
+ *
+ * This model tracks physical warehouse stock, storage location, and batch expiry
+ * for medicines in VitaMend custody.
+ *
+ * NOTE: Distribution (models/Distribution.ts) is the authoritative source of truth
+ * for outbound deliveries and fulfilled shipments. When all units of an inventory
+ * item are delivered, its status is updated to "distributed" to indicate zero remaining
+ * warehouse stock. Verified delivery metrics and shipment counts must be queried from
+ * Distribution, which maintains the full recipient and verification audit trail.
+ */
+
 import mongoose, { Document, Schema, Model } from "mongoose";
 
 export const InventoryStatus = ["available", "reserved", "expired", "distributed"] as const;
@@ -14,6 +27,7 @@ export interface IInventory extends Document {
   location: string;
   status: (typeof InventoryStatus)[number];
   donationId: string;
+  isDemo?: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -31,6 +45,7 @@ const InventorySchema = new Schema<IInventory>(
     location: { type: String, default: "Main Warehouse", index: true },
     status: { type: String, enum: InventoryStatus, default: "available", index: true },
     donationId: { type: String, required: true, unique: true },
+    isDemo: { type: Boolean, default: false, index: true },
   },
   { timestamps: true }
 );

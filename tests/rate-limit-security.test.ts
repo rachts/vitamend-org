@@ -43,7 +43,7 @@ describe("fixed-window rate limiting", () => {
     expect((await rateLimit(request(), 2, 999)).remaining).toBe(1);
     expect((await rateLimit(2, 1)(request())).remaining).toBe(0);
     expect((await rateLimit(2, 999)(request())).allowed).toBe(false);
-    expect((await rateLimit(request("/api/upload"), 2)).remaining).toBe(1);
+    expect((await rateLimit(request("/api/test-path"), 2)).remaining).toBe(1);
     expect((await rateLimit(request())).remaining).toBe(99);
   });
 
@@ -75,5 +75,98 @@ describe("fixed-window rate limiting", () => {
     }
     mocks.eval.mockResolvedValueOnce(6);
     expect((await checkRateLimit(request(), 5)).allowed).toBe(false);
+  });
+
+  it("prevents rate-limit bypass via x-forwarded-for header rotation", async () => {
+    const { checkRateLimit } = await import("@/lib/rate-limit");
+    // Client attempts 6 requests rotating the leftmost (spoofed) IP in x-forwarded-for,
+    // but the upstream proxy appends the real remote address as the last entry.
+    for (let i = 1; i <= 5; i++) {
+      const req = new Request("https://vitamend.in/api/auth/register", {
+        headers: { "x-forwarded-for": `198.51.100.${i}, 203.0.113.50` },
+      });
+      const result = await checkRateLimit(req, 5);
+      expect(result.allowed).toBe(true);
+    }
+    const sixthReq = new Request("https://vitamend.in/api/auth/register", {
+      headers: { "x-forwarded-for": "198.51.100.99, 203.0.113.50" },
+    });
+    const sixthResult = await checkRateLimit(sixthReq, 5);
+    expect(sixthResult.allowed).toBe(false);
+  });
+
+  it("prioritizes x-vercel-forwarded-for when VERCEL=1 is set", async () => {
+    vi.stubEnv("VERCEL", "1");
+    const { checkRateLimit, getClientIp } = await import("@/lib/rate-limit");
+    const req = new Request("https://vitamend.in/api/auth/register", {
+      headers: {
+        "x-vercel-forwarded-for": "192.0.2.1, 10.0.0.1",
+        "x-real-ip": "198.51.100.1",
+        "x-forwarded-for": "203.0.113.199, 203.0.113.200",
+      },
+    });
+    expect(getClientIp(req)).toBe("192.0.2.1");
+    // 6 attempts with rotating x-forwarded-for but constant x-vercel-forwarded-for
+    for (let i = 1; i <= 5; i++) {
+      const attempt = new Request("https://vitamend.in/api/auth/register", {
+        headers: {
+          "x-vercel-forwarded-for": "192.0.2.1",
+          "x-forwarded-for": `10.0.0.${i}`,
+        },
+      });
+      expect((await checkRateLimit(attempt, 5)).allowed).toBe(true);
+    }
+    const sixth = new Request("https://vitamend.in/api/auth/register", {
+      headers: {
+        "x-vercel-forwarded-for": "192.0.2.1",
+        "x-forwarded-for": "10.0.0.99",
+      },
+    });
+    expect((await checkRateLimit(sixth, 5)).allowed).toBe(false);
+  });
+
+  it("buckets to unknown when VERCEL is unset and TRUST_PROXY_HOPS is 0, limiting rotated xff", async () => {
+    vi.stubEnv("VERCEL", "");
+    vi.stubEnv("TRUST_PROXY_HOPS", "0");
+    const { checkRateLimit, getClientIp } = await import("@/lib/rate-limit");
+    const sampleReq = new Request("https://vitamend.in/api/auth/signin", {
+      headers: { "x-forwarded-for": "203.0.113.1" },
+    });
+    expect(getClientIp(sampleReq)).toBe("unknown");
+
+    // Rotate X-Forwarded-For: since TRUST_PROXY_HOPS=0, all bucket to "unknown"
+    for (let i = 1; i <= 5; i++) {
+      const attempt = new Request("https://vitamend.in/api/auth/signin", {
+        headers: { "x-forwarded-for": `198.51.100.${i}` },
+      });
+      expect((await checkRateLimit(attempt, 5)).allowed).toBe(true);
+    }
+    const sixth = new Request("https://vitamend.in/api/auth/signin", {
+      headers: { "x-forwarded-for": "198.51.100.99" },
+    });
+    expect((await checkRateLimit(sixth, 5)).allowed).toBe(false);
+  });
+
+  it("extracts trusted hop from x-forwarded-for based on TRUST_PROXY_HOPS", async () => {
+    vi.stubEnv("VERCEL", "");
+    vi.stubEnv("TRUST_PROXY_HOPS", "1");
+    const { getClientIp } = await import("@/lib/rate-limit");
+    const req = new Request("https://vitamend.in/api/auth/register", {
+      headers: { "x-forwarded-for": "198.51.100.1, 198.51.100.2, 203.0.113.77" },
+    });
+    expect(getClientIp(req)).toBe("203.0.113.77");
+
+    const singleReq = new Request("https://vitamend.in/api/auth/register", {
+      headers: { "x-forwarded-for": "203.0.113.88" },
+    });
+    expect(getClientIp(singleReq)).toBe("203.0.113.88");
+
+    // 2 hops
+    vi.stubEnv("TRUST_PROXY_HOPS", "2");
+    const twoHops = await import("@/lib/rate-limit");
+    expect(twoHops.getClientIp(req)).toBe("198.51.100.2");
+
+    const unknownReq = new Request("https://vitamend.in/api/auth/register");
+    expect(getClientIp(unknownReq)).toBe("unknown");
   });
 });

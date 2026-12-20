@@ -19,7 +19,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Public Essential Medicine Store & Allocation Registry",
   description:
-    "Browse verified, non-expired surplus medical supplies available for instant allocation to partner community health clinics.",
+    "Browse verified, non-expired surplus medical supplies available for allocation to verified charitable dispensaries and NGO partners.",
 };
 
 interface StoreItem {
@@ -35,13 +35,14 @@ interface StoreItem {
   location: string;
   status: string;
   daysLeft: number;
+  isDemo?: boolean;
 }
 
 async function getStoreInventory(): Promise<StoreItem[]> {
   try {
     await connectMongoose();
-    const items = await Inventory.find({ status: "available" })
-      .select("medicineId name genericName category quantity batchNumber expiryDate manufacturer location status")
+    const items = await Inventory.find({ status: "available", isDemo: { $ne: true } })
+      .select("medicineId name genericName category quantity batchNumber expiryDate manufacturer location status isDemo")
       .sort({ expiryDate: 1 })
       .limit(50)
       .lean();
@@ -65,6 +66,7 @@ async function getStoreInventory(): Promise<StoreItem[]> {
         location: item.location || "Main Storage Hub",
         status: item.status,
         daysLeft,
+        isDemo: Boolean(item.isDemo),
       };
     });
   } catch (error) {
@@ -89,7 +91,7 @@ export default async function PublicStorePage() {
               Verified Essential Medicines
             </h1>
             <p className="text-base text-[#5C5545] leading-relaxed font-sans">
-              Real-time inventory of OCR-scanned, pharmacist-verified surplus pharmaceuticals available for allocation to partner health clinics.
+              Inventory of OCR-scanned, pharmacist-verified surplus medicines available for allocation to verified charitable dispensaries and NGO partners serving poor patients free.
             </p>
             <div className="pt-1 flex flex-wrap gap-2">
               <TrustBadge variant="ai" size="sm" />
@@ -100,7 +102,7 @@ export default async function PublicStorePage() {
 
           <div className="w-full md:w-auto shrink-0 flex flex-col items-center md:items-end gap-2">
             <Link href="/clinics#request" className="bg-[#2C3320] text-white text-xs px-5 py-2.5 rounded-md hover:bg-[#3D4A2E] transition-colors flex items-center gap-2">
-              Request Clinic Allocation <ArrowRight className="w-4 h-4" />
+              Request Partner Allocation <ArrowRight className="w-4 h-4" />
             </Link>
             <span className="text-[11px] font-mono text-[#5C5545]">Sorted by nearest expiry</span>
           </div>
@@ -115,7 +117,7 @@ export default async function PublicStorePage() {
             <div>
               <h2 className="text-2xl font-serif text-[#1C1A14]">No Available Stock Currently</h2>
               <p className="text-sm text-[#5C5545] mt-2 max-w-md mx-auto leading-relaxed">
-                All previously verified medicines have been dispatched to community clinics. You can donate unexpired surplus to replenish the inventory.
+                All previously verified medicines have been dispatched to verified charitable dispensaries and NGO partners. Donate sealed, unexpired surplus to replenish inventory.
               </p>
             </div>
             <div className="pt-2">
@@ -136,9 +138,16 @@ export default async function PublicStorePage() {
                   <div className="space-y-4">
                     {/* Header Badge */}
                     <div className="flex items-start justify-between gap-2">
-                      <span className="text-[10px] font-mono uppercase tracking-wider bg-[#F5F2EC] text-[#3E492B]/70 px-2.5 py-1 rounded border border-[#DDD8CF]">
-                        {item.category}
-                      </span>
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <span className="text-[10px] font-mono uppercase tracking-wider bg-[#F5F2EC] text-[#3E492B]/70 px-2.5 py-1 rounded border border-[#DDD8CF]">
+                          {item.category}
+                        </span>
+                        {item.isDemo && (
+                          <span className="inline-flex items-center text-[10px] font-semibold text-rose-800 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded uppercase tracking-wider">
+                            DEMO
+                          </span>
+                        )}
+                      </div>
                       {isExpiringSoon ? (
                         <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-full">
                           <AlertTriangle className="w-3 h-3 text-amber-600" /> EXPIRES SOON

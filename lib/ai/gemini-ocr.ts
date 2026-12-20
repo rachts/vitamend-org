@@ -5,13 +5,18 @@ export const OCR_TIMEOUT_MS = 45000;
 const DEFAULT_MODEL = "gemini-flash-lite-latest";
 const FALLBACK_MODEL = "gemini-flash-latest";
 
+let warnedOcrFallback = false;
+
 const getGenAI = () => {
-  if (!process.env.GEMINI_API_KEY?.trim()) {
+  const apiKey = process.env.GEMINI_OCR_API_KEY?.trim() || process.env.GEMINI_API_KEY?.trim();
+  if (!apiKey) {
     throw new Error("GEMINI_API_KEY is not configured");
   }
-  return new GoogleGenerativeAI(
-    process.env.GEMINI_API_KEY
-  );
+  if (!process.env.GEMINI_OCR_API_KEY?.trim() && !warnedOcrFallback) {
+    console.warn("⚠️ GEMINI_OCR_API_KEY is not configured; falling back to GEMINI_API_KEY for OCR");
+    warnedOcrFallback = true;
+  }
+  return new GoogleGenerativeAI(apiKey);
 };
 
 export interface GeminiOcrFields extends ExtractedMedicineDetails {

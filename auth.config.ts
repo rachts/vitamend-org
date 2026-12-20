@@ -11,6 +11,13 @@ export const authConfig = {
       if (user) {
         token.id = typeof user.id === "string" ? user.id : undefined;
         token.role = normalizeUserRole(user.role);
+        token.tokenVersion = typeof (user as { tokenVersion?: number }).tokenVersion === "number"
+          ? (user as { tokenVersion?: number }).tokenVersion
+          : 0;
+        // Session lifetime: 8 hours (28,800 seconds) for privileged roles (admin, volunteer)
+        if (token.role === "admin" || token.role === "volunteer") {
+          token.exp = Math.floor(Date.now() / 1000) + 8 * 60 * 60;
+        }
       }
       return token;
     },
@@ -18,6 +25,9 @@ export const authConfig = {
       if (session.user) {
         session.user.id = typeof token.id === "string" ? token.id : "";
         session.user.role = normalizeUserRole(token.role);
+        (session.user as { tokenVersion?: number }).tokenVersion = typeof token.tokenVersion === "number"
+          ? token.tokenVersion
+          : 0;
       }
       return session;
     },

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
+import { requireRole } from "@/lib/authz";
 import connectMongoose from "@/lib/db";
 import { Inventory } from "@/models/Inventory";
 import { rateLimit } from "@/lib/rate-limit";
@@ -29,12 +30,15 @@ export async function GET(req: Request) {
     if (!session?.user?.id) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
-    if (session.user.role !== "admin") return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    if (session.user.role !== "admin" && session.user.role !== "volunteer") {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
 
     const { searchParams } = new URL(req.url);
     const status = searchParams.get("status");
     const location = searchParams.get("location");
     const category = searchParams.get("category");
+    const minExpiry = searchParams.get("minExpiry");
 
     const rawPage = searchParams.get("page") ?? "1";
     const rawLimit = searchParams.get("limit") ?? "20";
@@ -47,6 +51,12 @@ export async function GET(req: Request) {
     if (status) query.status = status;
     if (location) query.location = location;
     if (category && category !== "All Stock") query.category = category;
+    if (minExpiry) {
+      const parsedMin = new Date(minExpiry);
+      if (!Number.isNaN(parsedMin.getTime())) {
+        query.expiryDate = { $gte: parsedMin, $exists: true };
+      }
+    }
 
     const skip = (page - 1) * limit;
 
@@ -57,7 +67,15 @@ export async function GET(req: Request) {
 
     const now = new Date();
     const enrichedItems = (items as unknown as RawInventoryItem[]).map((item) => {
+      if (!item.expiryDate) {
+        console.warn(`[Inventory] Record ${item._id} is missing expiryDate`);
+        return { ...item, daysUntilExpiry: null };
+      }
       const expiry = new Date(item.expiryDate);
+      if (Number.isNaN(expiry.getTime())) {
+        console.warn(`[Inventory] Record ${item._id} has invalid expiryDate: ${item.expiryDate}`);
+        return { ...item, daysUntilExpiry: null };
+      }
       const diffTime = expiry.getTime() - now.getTime();
       const daysUntilExpiry = Math.floor(diffTime / (1000 * 60 * 60 * 24));
       return { ...item, daysUntilExpiry };
@@ -81,11 +99,13 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   try {
     if (!(await rateLimit(req, 30)).success) return NextResponse.json({ error: "Too many requests" }, { status: 429 });
-    const session = await auth();
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    const authz = await requireRole("admin");
+    if (!authz.ok) {
+      return NextResponse.json(
+        { error: authz.status === 401 ? "Unauthorized" : "Forbidden" },
+        { status: authz.status }
+      );
     }
-    if (session.user.role !== "admin") return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
     const body = await req.json().catch(() => null);
     if (!body || typeof body !== "object") {

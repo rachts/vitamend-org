@@ -48,7 +48,7 @@ export async function POST(req: NextRequest) {
     });
   } catch (error) {
     if (error instanceof z.ZodError) {
-      return NextResponse.json({ success: false, error: "Validation failed", details: error.errors }, { status: 400 });
+      return NextResponse.json({ success: false, error: "Validation failed", details: error.issues }, { status: 400 });
     }
     const message = error instanceof Error ? error.message : "Internal Server Error";
     console.error("Clinic request error:", error);

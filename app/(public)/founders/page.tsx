@@ -21,10 +21,10 @@ export default function FoundersPage() {
               The Founder&apos;s Journey
             </h1>
             <p className="font-sans text-[var(--text-body)] text-[var(--text-secondary)] leading-[1.8] max-w-[480px]">
-              Witnessing the contrast between medical surplus in urban pharmacies and the shortage in community clinics highlighted an urgent need. Every unexpired medicine discarded is a missed opportunity to save lives and support public health.
+              Witnessing families skip doses because everyday retail medicine prices were out of reach—while sealed, unexpired medicines went unused or discarded in cities—highlighted an urgent gap.
             </p>
             <p className="font-sans text-[var(--text-body)] text-[var(--text-secondary)] leading-[1.8] max-w-[480px]">
-              That realization became the driving force behind VitaMend. We built this platform to connect surplus supplies directly with clinics in need, using software and pharmacist review to prevent usable medicines from going to waste.
+              That realization became the driving force behind VitaMend. We built this platform to help route sealed surplus to verified charitable dispensaries and NGO partners serving poor patients free, using software and pharmacist review.
             </p>
           </div>
 
@@ -69,7 +69,7 @@ export default function FoundersPage() {
               Nandini&apos;s Vision
             </h2>
             <p className="font-sans text-[var(--text-body)] text-[var(--text-secondary)] leading-[1.8] max-w-[480px]">
-              Technology has the power to solve difficult logistical challenges. Resolving pharmaceutical distribution inefficiencies requires software built with transparency, strict verification protocols, and clinic accountability.
+              Technology has the power to solve difficult logistical challenges. Improving medicine access requires software built with transparency, strict verification guardrails, and partner dispensary accountability.
             </p>
             <p className="font-sans text-[var(--text-body)] text-[var(--text-secondary)] leading-[1.8] max-w-[480px]">
               By combining machine-assisted OCR verification with licensed pharmacist review, we ensure every donation is accounted for and safe for dispensing.

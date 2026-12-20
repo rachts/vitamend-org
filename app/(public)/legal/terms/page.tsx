@@ -114,11 +114,11 @@ export default function TermsOfService() {
             <div className="text-[#2d3748]">
               <p>
                 Email:{" "}
-                <a href="mailto:contact@vitamend.in" className="text-emerald-600 hover:underline">
-                  contact@vitamend.in
+                <a href="mailto:vitamend.org@gmail.com" className="text-emerald-600 hover:underline">
+                  vitamend.org@gmail.com
                 </a>
               </p>
-              <p>Address: Healthcare Supply Chain Hub, New Delhi, India</p>
+              <p>Address: VitaMend Prototype Coordination Desk, New Delhi, India</p>
             </div>
           </section>
         </div>

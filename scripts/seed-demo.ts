@@ -1,6 +1,8 @@
 import mongoose from 'mongoose';
+import crypto from 'crypto';
 import { Medicine } from '../models/Medicine';
 import { Inventory } from '../models/Inventory';
+import { Distribution } from '../models/Distribution';
 import { VerificationLog } from '../models/VerificationLog';
 import User from '../models/User';
 import * as dotenv from 'dotenv';
@@ -15,6 +17,16 @@ if (fs.existsSync(envPath)) {
   dotenv.config();
 }
 
+export function assertSafeWriteTarget(mongoUri: string): void {
+  const allowNonLocal = process.argv.includes("--yes-i-mean-prod") || process.env.ALLOW_NON_LOCAL_WRITES === "1";
+  const isRemote = mongoUri.includes("mongodb+srv") || (!mongoUri.includes("localhost") && !mongoUri.includes("127.0.0.1"));
+  if (isRemote && !allowNonLocal) {
+    console.error("❌ Refusing to run write operations against non-localhost or remote MongoDB URI.");
+    console.error("To override this guard, pass --yes-i-mean-prod or set ALLOW_NON_LOCAL_WRITES=1.");
+    process.exit(1);
+  }
+}
+
 async function seedDemoData() {
   const MONGODB_URI = process.env.MONGODB_URI;
   if (!MONGODB_URI) {
@@ -22,15 +34,15 @@ async function seedDemoData() {
     process.exit(1);
   }
 
-  // Production guard: Refuse to execute against production or remote Atlas databases
-  if (
-    process.env.NODE_ENV === "production" ||
-    MONGODB_URI.includes("prod") ||
-    MONGODB_URI.includes("mongodb+srv") ||
-    (!MONGODB_URI.includes("localhost") && !MONGODB_URI.includes("127.0.0.1"))
-  ) {
-    console.error("❌ Refusing to run seed script in production or remote environment. Seeding is only permitted on local MongoDB instances (localhost/127.0.0.1).");
-    process.exit(1);
+  // Guard against accidental remote/prod writes
+  assertSafeWriteTarget(MONGODB_URI);
+
+  // Require --apply to execute mutations
+  const isApply = process.argv.includes("--apply");
+  if (!isApply) {
+    console.log("ℹ️  [DRY RUN] Seed script running in dry-run mode. No database mutations will be performed.");
+    console.log("ℹ️  To execute database seeding, re-run with: npx tsx scripts/seed-demo.ts --apply");
+    process.exit(0);
   }
 
   try {
@@ -43,16 +55,21 @@ async function seedDemoData() {
     await Inventory.deleteMany({});
     await VerificationLog.deleteMany({});
     
-    // Check if an admin exists, if not create one
+    // Check if an admin exists, if not create one with a randomized password
     let admin = await User.findOne({ role: 'admin' });
     if (!admin) {
+      const adminPassword = crypto.randomBytes(16).toString("hex");
       admin = await User.create({
         name: 'Demo Pharmacist',
         email: 'pharmacist@vitamend.org',
-        password: 'password123',
+        password: adminPassword,
         role: 'admin',
+        isDemo: true,
       });
-      console.log('Created demo admin user');
+      console.log('=========================================');
+      console.log(`🔐 Generated Demo Admin Password: ${adminPassword}`);
+      console.log('Save this password; it will not be displayed again.');
+      console.log('=========================================');
     }
 
     let donor = await User.findOne({ role: 'donor' });
@@ -62,6 +79,7 @@ async function seedDemoData() {
         email: 'donor@example.com',
         password: 'password123',
         role: 'donor',
+        isDemo: true,
       });
       console.log('Created demo donor user');
     }
@@ -142,6 +160,7 @@ async function seedDemoData() {
         reviewNotes: data.status === 'rejected' ? 'Item is past its expiration date.' : 
                      data.status === 'approved' || data.status === 'distributed' ? 'Verified by pharmacist against CDSCO database.' : '',
         reviewedBy: ['approved', 'rejected', 'distributed'].includes(data.status) ? admin._id.toString() : undefined,
+        isDemo: true,
       });
 
       // Add Verification Logs for the Ledger
@@ -153,6 +172,7 @@ async function seedDemoData() {
           status: 'success',
           details: { message: `Completed stage ${stages[i]} successfully.` },
           confidence: data.confidence - (i * 0.5),
+          isDemo: true,
           createdAt: new Date(Date.now() - (1000 * 60 * 60 * (24 - i))), // past few hours
         });
       }
@@ -164,24 +184,42 @@ async function seedDemoData() {
             status: data.status === 'rejected' ? 'failure' : 'success',
             details: { decision: data.status, notes: med.reviewNotes },
             confidence: 100,
+            isDemo: true,
             createdAt: new Date(Date.now() - (1000 * 60 * 30)),
           });
       }
 
       // Add to Inventory if approved or distributed
       if (['approved', 'distributed'].includes(data.status)) {
-        await Inventory.create({
+        const inv = await Inventory.create({
           medicineId: med._id.toString(),
           name: med.name,
           genericName: med.genericName,
-          quantity: med.quantity,
+          quantity: data.status === 'distributed' ? 0 : med.quantity,
           batchNumber: med.batchNumber,
           expiryDate: med.expiryDate,
           manufacturer: med.manufacturer,
           location: data.status === 'distributed' ? 'Delivered to AIIMS, New Delhi' : 'Main Warehouse',
           status: data.status === 'distributed' ? 'distributed' : 'available',
           donationId: med._id.toString(),
+          isDemo: true,
         });
+
+        // Ensure Distribution record exists for distributed items to maintain source-of-truth consistency
+        if (data.status === 'distributed') {
+          await Distribution.create({
+            inventoryId: inv._id.toString(),
+            recipientType: 'hospital',
+            recipientName: 'AIIMS, New Delhi',
+            quantity: med.quantity,
+            status: 'delivered',
+            distributedBy: admin._id.toString(),
+            distributedAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 5),
+            deliveryProof: 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=800',
+            notes: 'Delivered directly to hospital central pharmacy.',
+            isDemo: true,
+          });
+        }
       }
     }
 
@@ -194,4 +232,10 @@ async function seedDemoData() {
   }
 }
 
-seedDemoData();
+if (
+  process.env.NODE_ENV !== "test" &&
+  process.argv[1] &&
+  (process.argv[1].endsWith("seed-demo.ts") || process.argv[1].endsWith("seed-demo.js") || process.argv[1].endsWith("seed-demo"))
+) {
+  void seedDemoData();
+}

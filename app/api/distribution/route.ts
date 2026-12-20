@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/auth";
+import { requireRole } from "@/lib/authz";
 import connectMongoose from "@/lib/db";
 import mongoose from "mongoose";
 import { Distribution, DistributionRecipient, DistributionStatus } from "@/models/Distribution";
@@ -18,9 +18,8 @@ function failure(error: unknown) {
 export async function GET(req: Request) {
   try {
     if (!(await rateLimit(req, 100)).success) throw new StockError("Too many requests", 429);
-    const session = await auth();
-    if (!session?.user?.id) throw new StockError("Unauthorized", 401);
-    if (session.user.role !== "admin") throw new StockError("Forbidden", 403);
+    const authz = await requireRole("admin");
+    if (!authz.ok) throw new StockError(authz.status === 401 ? "Unauthorized" : "Forbidden", authz.status);
     const { searchParams } = new URL(req.url);
     const status = searchParams.get("status");
     if (status && !DistributionStatus.includes(status as typeof DistributionStatus[number])) throw new StockError("Invalid status");
@@ -39,9 +38,9 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   try {
     if (!(await rateLimit(req, 30)).success) throw new StockError("Too many requests", 429);
-    const session = await auth();
-    if (!session?.user?.id) throw new StockError("Unauthorized", 401);
-    if (session.user.role !== "admin") throw new StockError("Forbidden", 403);
+    const authz = await requireRole("admin");
+    if (!authz.ok) throw new StockError(authz.status === 401 ? "Unauthorized" : "Forbidden", authz.status);
+    const session = authz.session;
     const body = await req.json().catch(() => null);
     if (!body || typeof body !== "object" || Array.isArray(body)) throw new StockError("Invalid payload");
     const { inventoryId, recipientType, recipientId, recipientName, quantity, notes } = body;
@@ -72,9 +71,8 @@ export async function POST(req: Request) {
 export async function PATCH(req: Request) {
   try {
     if (!(await rateLimit(req, 30)).success) throw new StockError("Too many requests", 429);
-    const session = await auth();
-    if (!session?.user?.id) throw new StockError("Unauthorized", 401);
-    if (session.user.role !== "admin") throw new StockError("Forbidden", 403);
+    const authz = await requireRole("admin");
+    if (!authz.ok) throw new StockError(authz.status === 401 ? "Unauthorized" : "Forbidden", authz.status);
     const body = await req.json().catch(() => null);
     if (!body || typeof body !== "object" || Array.isArray(body)) throw new StockError("Invalid payload");
     const { distributionId, status, deliveryProof } = body;

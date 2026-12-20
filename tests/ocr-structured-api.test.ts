@@ -3,15 +3,20 @@ import { NextRequest } from "next/server";
 import { POST } from "@/app/api/ocr/route";
 import { scanMedicineLabel } from "@/lib/ai/gemini-ocr";
 
+vi.mock("@/auth", () => ({ auth: vi.fn().mockResolvedValue(null) }));
 vi.mock("@/lib/ai/gemini-ocr", () => ({ scanMedicineLabel: vi.fn(), OCR_TIMEOUT_MS: 45000 }));
-vi.mock("@/lib/rate-limit", () => ({ rateLimit: vi.fn(async () => ({ success: true })) }));
+vi.mock("@/lib/rate-limit", () => ({
+  rateLimit: vi.fn(async () => ({ success: true })),
+  checkQuotaRateLimit: vi.fn(async () => ({ success: true, allowed: true, remaining: 10, reset: 0 })),
+  getClientIp: vi.fn(() => "127.0.0.1"),
+}));
 
 afterEach(() => { vi.useRealTimers(); vi.clearAllMocks(); });
 
 function request() {
   const form = new FormData();
   form.append("image", new File(["photo"], "label.jpg", { type: "image/jpeg" }));
-  return new NextRequest("http://localhost/api/ocr", { method: "POST", body: form });
+  return new NextRequest("http://localhost/api/ocr", { method: "POST", body: form, headers: { referer: "http://localhost/demo" } });
 }
 
 describe("Structured OCR API evidence", () => {

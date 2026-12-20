@@ -31,14 +31,14 @@ export default function MedicalDisclaimerPage() {
           <section className="space-y-2">
             <h2 className="text-lg font-serif font-medium text-[#3E492B]">2. Prescription Drug Dispensing Protocol</h2>
             <p>
-              VitaMend acts solely as a non-profit technology bridge for non-expired surplus pharmaceuticals. All prescription medications listed or redistributed through our network are available exclusively to certified partner health clinics and licensed healthcare practitioners. Direct distribution of prescription pharmaceuticals to individual consumers without a valid medical prescription is strictly prohibited.
+              VitaMend acts solely as a prototype non-profit technology bridge for sealed, non-expired surplus medicines. Prescription medications listed or redistributed through the network are allocated exclusively to verified charitable dispensaries, NGO partners, and licensed healthcare practitioners. Direct donor-to-patient handoff or distribution of Schedule H, H1, or prescription pharmaceuticals to individual consumers without a valid medical prescription is strictly prohibited.
             </p>
           </section>
 
           <section className="space-y-2">
             <h2 className="text-lg font-serif font-medium text-[#3E492B]">3. Verification & Pharmacist Oversight</h2>
             <p>
-              While VitaMend employs state-of-the-art computer vision OCR scanning and secondary human verification by licensed volunteer pharmacists, recipient clinics remain responsible for inspecting physical pharmaceuticals prior to patient dispensing in accordance with CDSCO guidelines.
+              While VitaMend employs prototype Gemini Vision OCR scanning assisted by human and pharmacist review, recipient charitable dispensaries and NGO partners remain solely responsible for inspecting physical medicines and verifying valid prescriptions prior to dispensing under India&apos;s Drugs and Cosmetics Act and Rules. VitaMend carries no CDSCO approval or government certification.
             </p>
           </section>
 

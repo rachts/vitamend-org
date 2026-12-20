@@ -33,7 +33,7 @@ export function TransparencyDashboard({ initialMetrics }: Props) {
     { label: "Medicines Rejected", value: metrics.totalRejected.toLocaleString(), sub: "Rejected or disposed", icon: XCircle, color: "text-red-600" },
     { label: "Medicines Distributed", value: metrics.totalDistributed.toLocaleString(), sub: "Recorded delivered units", icon: TrendingUp },
     { label: "Lives Impacted", value: metrics.livesImpacted?.toLocaleString() ?? "Unavailable", sub: "Patient outcomes not tracked", icon: ShieldCheck },
-    { label: "Hospital Recipients", value: metrics.partnerClinics.toLocaleString(), sub: "Distinct recorded recipient IDs", icon: Building2 },
+    { label: "Dispensary & NGO Recipients", value: metrics.partnerClinics.toLocaleString(), sub: "Distinct recorded recipient IDs", icon: Building2 },
     { label: "Volunteer Hours", value: metrics.volunteerHours?.toLocaleString() ?? "Unavailable", sub: "Service hours not tracked", icon: Clock },
     { label: "CO₂ Saved (Kg)", value: metrics.co2SavedKg == null ? "Unavailable" : `${metrics.co2SavedKg.toLocaleString()} kg`, sub: "Environmental outcomes not tracked", icon: Leaf, color: "text-teal-700" },
   ];

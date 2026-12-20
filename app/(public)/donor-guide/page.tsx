@@ -33,7 +33,7 @@ export default function DonorGuidePage() {
             How to Donate Surplus Medicine Safely
           </h1>
           <p className="text-base text-[#5C5545] leading-relaxed font-sans max-w-2xl mx-auto">
-            Our donor protocol verifies medicine packaging, seal integrity, and expiration dates before routing stock to community health clinics.
+            Our donor protocol checks packaging integrity, batch legibility, and expiration dates before routing verified stock to charitable dispensaries and NGO partners—while Schedule H/H1 prescription medicines require a valid prescription at partner dispensing.
           </p>
           <div className="pt-2 flex justify-center">
             <TrustBadge variant="cdsco" size="lg" />
@@ -77,8 +77,8 @@ export default function DonorGuidePage() {
                 <AlertTriangle className="w-6 h-6" />
               </div>
               <div>
-                <h2 className="text-xl font-serif text-[#1C1A14]">Strictly Prohibited</h2>
-                <p className="text-xs text-[#5C5545]">Cannot be accepted due to safety guidelines</p>
+                <h2 className="text-xl font-serif text-[#1C1A14]">Strictly Prohibited (Intake Policy &amp; Review)</h2>
+                <p className="text-xs text-[#5C5545]">Rejected by intake policy &amp; physical inspection (not auto-filtered by code)</p>
               </div>
             </div>
 
@@ -129,8 +129,8 @@ export default function DonorGuidePage() {
 
             <div className="p-4 rounded-md border border-[#D8D2C4] bg-[#F5F2EC] space-y-2">
               <Award className="w-5 h-5 text-[#2C3320]" />
-              <h3 className="font-serif text-base font-medium text-[#1C1A14]">4. Verified Intake Record</h3>
-              <p className="leading-relaxed">Donors receive a digital receipt and tracking code upon intake verification.</p>
+              <h3 className="font-serif text-base font-medium text-[#1C1A14]">4. Trackable Intake Record</h3>
+              <p className="leading-relaxed">Submissions receive a reference ID for review; expired items should follow CDSCO May 2025 disposal guidance.</p>
             </div>
           </div>
         </div>
@@ -151,10 +151,10 @@ export default function DonorGuidePage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 text-xs text-[#5C5545]">
             {[
-              { step: "01", title: "Upload Packaging Photo", time: "Intake", desc: "Upload clear photo of label to extract expiry date and batch details." },
-              { step: "02", title: "Dropoff or Pickup", time: "1 to 2 Days", desc: "Drop off package at a partner drop-box or schedule doorstep pickup." },
-              { step: "03", title: "Pharmacist Inspection", time: "Within 24 Hours", desc: "Physical seal inspection verified by a licensed pharmacist." },
-              { step: "04", title: "Clinic Dispatch", time: "Dispatched", desc: "Package allocated and shipped to verified health clinic." },
+              { step: "01", title: "Upload Packaging Photo", time: "Intake", desc: "Upload clear photo of label to extract visible expiry date and batch details." },
+              { step: "02", title: "Dropoff or Pickup", time: "1 to 2 Days", desc: "Arrange drop-off at a partner collection point or scheduled intake." },
+              { step: "03", title: "Pharmacist Review", time: "Review Queue", desc: "Physical seal and batch checks verified by a reviewer or pharmacist." },
+              { step: "04", title: "Dispensary & NGO Dispatch", time: "Dispatched", desc: "Verified stock allocated to a partner charitable dispensary or NGO." },
             ].map((t) => (
               <div key={t.step} className="p-4 rounded-md border border-[#D8D2C4] bg-[#F5F2EC] space-y-2">
                 <div className="flex justify-between items-center">

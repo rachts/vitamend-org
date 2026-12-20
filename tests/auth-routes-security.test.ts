@@ -1,9 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
+import bcrypt from "bcryptjs";
 
 const mocks = vi.hoisted(() => ({
-  connect: vi.fn(), findOne: vi.fn(), create: vi.fn(), limit: vi.fn(), nextAuth: vi.fn(),
+  connect: vi.fn(), findOne: vi.fn(), create: vi.fn(), limit: vi.fn(), auth: vi.fn(), nextAuth: vi.fn(),
 }));
+vi.mock("@/auth", () => ({ auth: mocks.auth }));
 vi.mock("@/lib/db", () => ({ default: mocks.connect }));
 vi.mock("@/models/User", () => ({ User: { findOne: mocks.findOne, create: mocks.create } }));
 vi.mock("@/lib/rate-limit", () => ({ rateLimit: mocks.limit, checkRateLimit: mocks.limit }));
@@ -12,11 +14,22 @@ vi.mock("next-auth/providers/credentials", () => ({ default: (options: unknown) 
 
 import { POST as register } from "@/app/api/auth/register/route";
 import { POST as reset } from "@/app/api/auth/reset-password/route";
+import { POST as forgotPassword } from "@/app/api/auth/forgot-password/route";
 import { POST as login } from "@/app/api/auth/login/route";
 
 const request = (path: string, payload: unknown) => new NextRequest(`https://vitamend.in/api/auth/${path}`, {
   method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload),
 });
+
+let cachedAuthorize: ((credentials: Record<string, unknown>, req: Request) => Promise<unknown>) | undefined;
+async function getAuthorize(): Promise<(credentials: Record<string, unknown>, req: Request) => Promise<unknown>> {
+  if (!cachedAuthorize) {
+    mocks.nextAuth.mockReturnValue({});
+    await import("@/lib/auth");
+    cachedAuthorize = mocks.nextAuth.mock.calls[0][0].providers[0].authorize;
+  }
+  return cachedAuthorize!;
+}
 
 describe("authentication routes", () => {
   beforeEach(() => {
@@ -27,7 +40,7 @@ describe("authentication routes", () => {
   });
 
   it("rejects public privileged roles before any database write", async () => {
-    for (const role of ["admin", "volunteer", "Volunteer"]) {
+    for (const role of ["admin", "volunteer", "Volunteer", "ngo"]) {
       const response = await register(request("register", { name: "Donor", email: "donor@example.com", password: "password8", role }));
       expect(response.status).toBe(400);
     }
@@ -61,6 +74,16 @@ describe("authentication routes", () => {
     expect(user.save).toHaveBeenCalledOnce();
   });
 
+  it("generates and stores a SHA-256 hashed reset token on forgot-password request", async () => {
+    const user = { email: "donor@example.com", save: vi.fn(), resetPasswordToken: "", resetPasswordExpires: null };
+    mocks.findOne.mockResolvedValue(user);
+    const response = await forgotPassword(request("forgot-password", { email: "donor@example.com" }));
+    expect(response.status).toBe(200);
+    expect(user.save).toHaveBeenCalledOnce();
+    expect(user.resetPasswordToken).toMatch(/^[a-f0-9]{64}$/);
+    expect(user.resetPasswordExpires).toBeInstanceOf(Date);
+  });
+
   it("blocks registration on rate-limit denial and keeps deprecated login closed", async () => {
     mocks.limit.mockResolvedValue({ allowed: false });
     expect((await register(request("register", {}))).status).toBe(429);
@@ -69,9 +92,7 @@ describe("authentication routes", () => {
   });
 
   it("normalizes credentials and does not hit the database when login is limited", async () => {
-    mocks.nextAuth.mockReturnValue({});
-    await import("@/lib/auth");
-    const authorize = mocks.nextAuth.mock.calls[0][0].providers[0].authorize;
+    const authorize = await getAuthorize();
     const user = { _id: { toString: () => "user-1" }, email: "donor@example.com", role: "ngo", name: "Donor", matchPassword: vi.fn().mockResolvedValue(true) };
     mocks.findOne.mockReturnValue({ select: vi.fn().mockResolvedValue(user) });
     expect(await authorize({ email: " DONOR@Example.COM ", password: "password8" }, request("callback/credentials", {}))).toMatchObject({ id: "user-1", role: "ngo" });
@@ -81,5 +102,127 @@ describe("authentication routes", () => {
     expect(await authorize({ email: "donor@example.com", password: "password8" }, request("callback/credentials", {}))).toBeNull();
     expect(mocks.findOne).not.toHaveBeenCalled();
     expect(await authorize({ email: {}, password: "password8" }, request("callback/credentials", {}))).toBeNull();
+  });
+
+  it("returns generic 201 response when user already exists without leaking existence or credentials", async () => {
+    const existingUser = {
+      _id: "existing-1",
+      email: "existing@example.com",
+      role: "admin",
+      name: "Existing Admin",
+      resetPasswordToken: "existing-token-hash",
+      save: vi.fn(),
+    };
+    mocks.findOne.mockResolvedValue(existingUser);
+    const compareSpy = vi.spyOn(bcrypt, "compare");
+
+    const response = await register(
+      request("register", {
+        name: "Test User",
+        email: "existing@example.com",
+        password: "password8",
+      })
+    );
+
+    expect(response.status).toBe(201);
+    const body = await response.json();
+    expect(body.success).toBe(true);
+    expect(body.message).toBe(
+      "If an account with that email does not exist, a verification email has been sent. Please check your inbox."
+    );
+    expect(body.data).toEqual({ email: "existing@example.com" });
+    expect(body.data.id).toBeUndefined();
+    expect(body.data.role).toBeUndefined();
+    expect(mocks.create).not.toHaveBeenCalled();
+    expect(existingUser.save).not.toHaveBeenCalled();
+    expect(existingUser.resetPasswordToken).toBe("existing-token-hash");
+    expect(compareSpy).toHaveBeenCalledWith("password8", expect.any(String));
+  });
+
+  it("returns byte-identical responses for existing vs new email registrations", async () => {
+    const existingUser = {
+      _id: "existing-1",
+      email: "same@example.com",
+      role: "donor",
+      name: "Same User",
+      save: vi.fn(),
+    };
+    mocks.findOne.mockResolvedValueOnce(existingUser);
+    const existingRes = await register(
+      request("register", {
+        name: "Same User",
+        email: "same@example.com",
+        password: "password8",
+      })
+    );
+
+    mocks.findOne.mockResolvedValueOnce(null);
+    const newRes = await register(
+      request("register", {
+        name: "Same User",
+        email: "same@example.com",
+        password: "password8",
+      })
+    );
+
+    expect(existingRes.status).toBe(201);
+    expect(newRes.status).toBe(201);
+    const existingJson = await existingRes.json();
+    const newJson = await newRes.json();
+    expect(existingJson).toEqual(newJson);
+  });
+
+  it("invokes bcrypt.compare on authorize() when user does not exist to equalize timing", async () => {
+    const authorize = await getAuthorize();
+    const compareSpy = vi.spyOn(bcrypt, "compare");
+
+    mocks.findOne.mockReturnValue({ select: vi.fn().mockResolvedValue(null) });
+    const result = await authorize(
+      { email: "nonexistent@example.com", password: "password8" },
+      request("callback/credentials", {})
+    );
+
+    expect(result).toBeNull();
+    expect(compareSpy).toHaveBeenCalledWith("password8", expect.any(String));
+  });
+
+  it("prevents auto-signin as existing user when registering with existing email", async () => {
+    const authorize = await getAuthorize();
+
+    const existingUser = {
+      _id: { toString: () => "existing-1" },
+      email: "victim@example.com",
+      role: "admin",
+      name: "Victim Admin",
+      matchPassword: vi.fn().mockResolvedValue(false), // attacker's guessed password does not match
+    };
+    mocks.findOne.mockReturnValue({ select: vi.fn().mockResolvedValue(existingUser) });
+
+    const authResult = await authorize(
+      { email: "victim@example.com", password: "attacker-password-123" },
+      request("callback/credentials", {})
+    );
+    expect(authResult).toBeNull();
+  });
+
+  it("rejects login and runs dummy bcrypt compare when user has deletedAt set (M-16b)", async () => {
+    const authorize = await getAuthorize();
+    const compareSpy = vi.spyOn(bcrypt, "compare");
+
+    const deletedUser = {
+      _id: { toString: () => "deleted-user-1" },
+      email: "deleted@example.com",
+      role: "donor",
+      deletedAt: new Date(),
+    };
+    mocks.findOne.mockReturnValue({ select: vi.fn().mockResolvedValue(deletedUser) });
+
+    const authResult = await authorize(
+      { email: "deleted@example.com", password: "some-password" },
+      request("callback/credentials", {})
+    );
+
+    expect(authResult).toBeNull();
+    expect(compareSpy).toHaveBeenCalledWith("some-password", expect.any(String));
   });
 });

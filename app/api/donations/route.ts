@@ -5,6 +5,7 @@ import connectMongoose from "@/lib/db";
 import { Medicine } from "@/models/Medicine";
 import { rateLimit } from "@/lib/rate-limit";
 import { donationSchema, MAX_DONATION_BODY_BYTES, parseDonationExpiry } from "@/lib/donation-contract";
+import { runVerificationPipeline } from "@/lib/ai-verification-engine";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -59,6 +60,7 @@ export async function POST(req: NextRequest) {
       donorAddress: body.donorAddress,
       expiryLabel: body.expiryDate,
       packagingEvidence: body.base64Images || [],
+      evidenceExpiresAt: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000),
       quantity: body.quantity,
       expiryDate,
       images: body.images || [],
@@ -69,7 +71,6 @@ export async function POST(req: NextRequest) {
 
     // Await work within the request lifetime. Evidence remains persisted if analysis fails.
     if (body.base64Images && body.base64Images.length > 0) {
-      const { runVerificationPipeline } = await import("@/lib/ai-verification-engine");
       try {
         await runVerificationPipeline(donationId);
       } catch {
@@ -81,7 +82,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ success: true, donationId, status: "under_review" });
   } catch (error) {
     if (error instanceof z.ZodError) {
-      return NextResponse.json({ success: false, error: "Validation failed", details: error.errors }, { status: 400 });
+      return NextResponse.json({ success: false, error: "Validation failed", details: error.issues }, { status: 400 });
     }
     if (error instanceof SyntaxError) return NextResponse.json({ success: false, error: "Invalid JSON" }, { status: 400 });
     return NextResponse.json({ success: false, error: "Internal server error" }, { status: 500 });

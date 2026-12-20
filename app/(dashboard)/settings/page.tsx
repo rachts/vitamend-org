@@ -43,18 +43,18 @@ export default function PlatformSettingsPage() {
         <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-card)] p-6 space-y-5">
           <div className="flex items-center justify-between pb-3 border-b border-[var(--border)]">
             <div>
-              <h3 className="text-sm font-serif font-medium text-[var(--text-primary)]">Automated Label OCR Scanner</h3>
-              <p className="text-xs text-[var(--text-muted)] mt-0.5">Set confidence threshold required for automated medicine verification upon donor scan.</p>
+              <h3 className="text-sm font-serif font-medium text-[var(--text-primary)]">Label OCR Screening Engine</h3>
+              <p className="text-xs text-[var(--text-muted)] mt-0.5">Prototype confidence reference threshold (actual intake always routes through human review).</p>
             </div>
             <span className="font-mono text-[10px] bg-[var(--bg-secondary)] border border-[var(--border)] px-2 py-0.5 rounded text-[var(--text-muted)]">
-              STATUS: ACTIVE
+              STATUS: ADVISORY OCR
             </span>
           </div>
 
           <div className="space-y-4">
             <div>
               <div className="flex justify-between text-xs font-medium mb-1.5 text-[var(--text-primary)]">
-                <span>OCR Match Auto-Approval Threshold</span>
+                <span>OCR Review Flag Threshold</span>
                 <span className="font-mono font-bold text-[var(--accent-dark)]">{ocrConfidence}.0%</span>
               </div>
               <input
@@ -66,14 +66,14 @@ export default function PlatformSettingsPage() {
                 className="w-full accent-[var(--accent-dark)] cursor-pointer"
               />
               <p className="text-[11px] text-[var(--text-muted)] mt-1">
-                Scans below this accuracy percentage will require secondary manual sign-off from a licensed volunteer pharmacist before entering active inventory.
+                All donor submissions route through manual reviewer and pharmacist verification before entering active inventory.
               </p>
             </div>
 
             <div className="pt-3 border-t border-[var(--border)]/60 flex items-center justify-between">
               <div>
-                <span className="text-xs font-medium text-[var(--text-primary)] block">Auto-Quarantine Unverified or Expired Items</span>
-                <span className="text-[11px] text-[var(--text-muted)]">Automatically block redistribution of medicines that fail safety database checks or fall past expiration date.</span>
+                <span className="text-xs font-medium text-[var(--text-primary)] block">Quarantine Flagged or Near-Expiry Items</span>
+                <span className="text-[11px] text-[var(--text-muted)]">Hold medicines with fewer than 60 days shelf life, unclear labels, or duplicate flags for human review.</span>
               </div>
               <button
                 type="button"
@@ -92,11 +92,11 @@ export default function PlatformSettingsPage() {
         <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-card)] p-6 space-y-5">
           <div className="flex items-center justify-between pb-3 border-b border-[var(--border)]">
             <div>
-              <h3 className="text-sm font-serif font-medium text-[var(--text-primary)]">Storage Compliance & Clinic Notifications</h3>
-              <p className="text-xs text-[var(--text-muted)] mt-0.5">Guidelines for partner storage facilities and priority clinic deficit alerts.</p>
+              <h3 className="text-sm font-serif font-medium text-[var(--text-primary)]">Storage &amp; Partner Dispensary Notifications</h3>
+              <p className="text-xs text-[var(--text-muted)] mt-0.5">Guidelines for storage handling and charitable dispensary or NGO medicine requests.</p>
             </div>
             <span className="text-[10px] font-mono text-emerald-700 bg-emerald-50 border border-emerald-100 px-2 py-0.5 rounded">
-              HEALTHCARE COMPLIANT
+              PROTOTYPE PREFERENCES
             </span>
           </div>
 
@@ -114,7 +114,7 @@ export default function PlatformSettingsPage() {
           <div className="pt-3 border-t border-[var(--border)]/60 flex items-center justify-between">
             <div>
               <span className="text-xs font-medium text-[var(--text-primary)] block">Urgent Deficit Push Notifications</span>
-              <span className="text-[11px] text-[var(--text-muted)]">Send immediate platform notifications to volunteer teams when community clinics report critical medicine shortages.</span>
+              <span className="text-[11px] text-[var(--text-muted)]">Notify coordination teams when verified charitable dispensaries or NGO partners report urgent medicine shortages.</span>
             </div>
             <button
               type="button"

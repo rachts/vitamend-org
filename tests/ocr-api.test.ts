@@ -1,5 +1,16 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
+
+vi.mock("@/auth", () => ({ auth: vi.fn().mockResolvedValue(null) }));
+vi.mock("@/lib/rate-limit", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/rate-limit")>();
+  return {
+    ...actual,
+    checkQuotaRateLimit: vi.fn(async () => ({ success: true, allowed: true, remaining: 100, reset: 0 })),
+  };
+});
+
 import { POST } from "@/app/api/ocr/route";
+import { logger } from "@/lib/logger";
 import { SAMPLE_LABEL_AMOXICILLIN, SAMPLE_LABEL_BLURRY_SIMULATION } from "./fixtures/sample-labels";
 
 describe("Next.js OCR API Route (/api/ocr)", () => {
@@ -15,7 +26,7 @@ describe("Next.js OCR API Route (/api/ocr)", () => {
       formData: async () => formData,
       url: "http://localhost:3000/api/ocr",
       method: "POST",
-      headers: new Headers(),
+      headers: new Headers({ referer: "http://localhost:3000/test-ocr" }),
     } as any;
 
     const res = await POST(req);
@@ -36,7 +47,7 @@ describe("Next.js OCR API Route (/api/ocr)", () => {
       formData: async () => emptyFormData,
       url: "http://localhost:3000/api/ocr",
       method: "POST",
-      headers: new Headers(),
+      headers: new Headers({ referer: "http://localhost:3000/test-ocr" }),
     } as any;
 
     const res = await POST(req);
@@ -55,7 +66,7 @@ describe("Next.js OCR API Route (/api/ocr)", () => {
       formData: async () => formData,
       url: "http://localhost:3000/api/ocr",
       method: "POST",
-      headers: new Headers(),
+      headers: new Headers({ referer: "http://localhost:3000/test-ocr" }),
     } as any;
 
     const res = await POST(req);
@@ -77,7 +88,7 @@ describe("Next.js OCR API Route (/api/ocr)", () => {
       formData: async () => formData,
       url: "http://localhost:3000/api/ocr",
       method: "POST",
-      headers: new Headers(),
+      headers: new Headers({ referer: "http://localhost:3000/test-ocr" }),
     } as any;
 
     const res = await POST(req);
@@ -92,7 +103,7 @@ describe("Next.js OCR API Route (/api/ocr)", () => {
     const formData = new FormData();
     formData.append("image", oversizedFile);
 
-    const req = { formData: async () => formData, url: "http://localhost:3000/api/ocr", method: "POST", headers: new Headers() } as any;
+    const req = { formData: async () => formData, url: "http://localhost:3000/api/ocr", method: "POST", headers: new Headers({ referer: "http://localhost:3000/test-ocr" }) } as any;
     const res = await POST(req);
     const json = await res.json();
 
@@ -111,7 +122,7 @@ describe("Next.js OCR API Route (/api/ocr)", () => {
       formData: async () => formData,
       url: "http://localhost:3000/api/ocr",
       method: "POST",
-      headers: new Headers(),
+      headers: new Headers({ referer: "http://localhost:3000/test-ocr" }),
     } as any;
 
     const res = await POST(req);
@@ -125,11 +136,39 @@ describe("Next.js OCR API Route (/api/ocr)", () => {
     const formData = new FormData();
     formData.append("image", "not-an-image");
 
-    const req = { formData: async () => formData, url: "http://localhost:3000/api/ocr", method: "POST", headers: new Headers() } as any;
+    const req = { formData: async () => formData, url: "http://localhost:3000/api/ocr", method: "POST", headers: new Headers({ referer: "http://localhost:3000/test-ocr" }) } as any;
     const res = await POST(req);
     const json = await res.json();
 
     expect(res.status).toBe(400);
     expect(json.code).toBe("INVALID_REQUEST");
+  });
+
+  it("sanitizes request logs by emitting only size and sha256 hash without client-controlled filename or mime", async () => {
+    const infoSpy = vi.spyOn(logger, "info");
+    const mockBlob = new Blob([SAMPLE_LABEL_AMOXICILLIN], { type: "image/jpeg" });
+    const mockFile = new File([mockBlob], "dangerous-file-name<script>.jpg", { type: "image/jpeg" });
+
+    const formData = new FormData();
+    formData.append("image", mockFile);
+
+    const req = {
+      formData: async () => formData,
+      url: "http://localhost:3000/api/ocr",
+      method: "POST",
+      headers: new Headers({ referer: "http://localhost:3000/test-ocr" }),
+    } as any;
+
+    await POST(req);
+
+    const matchCall = infoSpy.mock.calls.find((call) =>
+      typeof call[0] === "string" && call[0].startsWith("Processing OCR request for file")
+    );
+    expect(matchCall).toBeDefined();
+    const logMsg = matchCall![0] as string;
+    expect(logMsg).toContain("sha256:");
+    expect(logMsg).not.toContain("dangerous-file-name");
+    expect(logMsg).not.toContain("image/jpeg");
+    infoSpy.mockRestore();
   });
 });

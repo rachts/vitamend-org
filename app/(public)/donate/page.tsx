@@ -6,7 +6,7 @@ import { redirect } from "next/navigation"
 
 export const metadata: Metadata = {
   title: "Donate Medicines",
-  description: "Submit unused, unexpired medicines for pharmacist verification and clinic redistribution.",
+  description: "Submit sealed, unexpired surplus medicines for pharmacist review and redistribution to verified charitable dispensaries and NGO partners.",
 };
 
 function OcrLoadingFallback() {

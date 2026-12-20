@@ -42,6 +42,7 @@ export async function POST(req: NextRequest) {
     user.password = newPassword;
     user.resetPasswordToken = undefined;
     user.resetPasswordExpires = undefined;
+    user.tokenVersion = (user.tokenVersion || 0) + 1;
     await user.save();
 
     return NextResponse.json({

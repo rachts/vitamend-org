@@ -4,6 +4,12 @@ export function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
 }
 
+/**
+ * Maps input role values to canonical UserRole.
+ * Canonical values ("donor", "recipient", "ngo", "volunteer", "admin", "user")
+ * are accepted directly. Legacy UI label strings ("Donate Medicines",
+ * "Receive Medicines", "Volunteer") are preserved as backward-compatible fallbacks.
+ */
 export function normalizeUserRole(role: unknown): UserRole {
   const roles: Record<string, UserRole> = {
     "Donate Medicines": "donor", "Receive Medicines": "recipient", Volunteer: "volunteer",

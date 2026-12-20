@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/auth";
+import { requireRole } from "@/lib/authz";
 import connectMongoose from "@/lib/db";
 import { Medicine } from "@/models/Medicine";
 import { VerificationLog } from "@/models/VerificationLog";
@@ -13,9 +13,12 @@ import { StockError, isUnexpiredDate, validateApproval } from "@/lib/stock-lifec
 export async function GET(req: Request) {
   try {
     if (!(await rateLimit(req, 100)).success) return NextResponse.json({ error: "Too many requests" }, { status: 429 });
-    const session = await auth();
-    if (!session?.user?.id || session.user.role !== "admin") {
-      return NextResponse.json({ error: "Forbidden: Admins only" }, { status: 403 });
+    const authz = await requireRole("admin");
+    if (!authz.ok) {
+      return NextResponse.json(
+        { error: authz.status === 401 ? "Unauthorized" : "Forbidden: Admins only" },
+        { status: authz.status }
+      );
     }
 
     const { searchParams } = new URL(req.url);
@@ -66,10 +69,14 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   try {
     if (!(await rateLimit(req, 30)).success) return NextResponse.json({ error: "Too many requests" }, { status: 429 });
-    const session = await auth();
-    if (!session?.user?.id || session.user.role !== "admin") {
-      return NextResponse.json({ error: "Forbidden: Admins only" }, { status: 403 });
+    const authz = await requireRole("admin");
+    if (!authz.ok) {
+      return NextResponse.json(
+        { error: authz.status === 401 ? "Unauthorized" : "Forbidden: Admins only" },
+        { status: authz.status }
+      );
     }
+    const session = authz.session;
     const body = await req.json().catch(() => null);
     if (!body || typeof body !== "object" || Array.isArray(body)) throw new StockError("Invalid payload");
     const { medicineId, decision, notes, correctedData } = body;
@@ -102,6 +109,7 @@ export async function POST(req: Request) {
         medicine.status = decision;
         medicine.reviewNotes = notes;
         medicine.reviewedBy = session.user.id;
+        medicine.evidenceExpiresAt = new Date(Date.now() + 90 * 24 * 60 * 60 * 1000);
         await medicine.save({ session: dbSession });
         if (correctedData !== undefined) {
           await AILearningDataset.create([{ medicineId, originalPrediction, correctedPrediction: safeCorrections, correctionType: "classification", correctedBy: session.user.id }], { session: dbSession });

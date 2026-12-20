@@ -65,7 +65,7 @@ export default function NavBar() {
     { label: "Donate", href: "/donate", icon: Heart },
     { label: "Store", href: "/store", icon: Store },
     { label: "Volunteer", href: "/volunteer", icon: Users },
-    { label: "Clinics", href: "/clinics", icon: Building2 },
+    { label: "Dispensaries", href: "/clinics", icon: Building2 },
     { label: "Transparency", href: "/transparency", icon: BarChart3 },
     { label: "Donor Guide", href: "/donor-guide", icon: BookOpen },
     { label: "About", href: "/about", icon: Info },

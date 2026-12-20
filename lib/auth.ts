@@ -5,6 +5,9 @@ import { User } from "@/models/User";
 import { authConfig } from "@/auth.config";
 import { normalizeEmail, normalizeUserRole } from "@/lib/auth-policy";
 import { checkRateLimit } from "@/lib/rate-limit";
+import bcrypt from "bcryptjs";
+
+export const DUMMY_HASH = "$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
@@ -22,7 +25,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         if (!(await checkRateLimit(request, 5)).allowed) return null;
         await connectMongoose();
         const user = await User.findOne({ email }).select("+password");
-        if (!user) return null;
+        if (!user || user.deletedAt) {
+          await bcrypt.compare(credentials.password, DUMMY_HASH);
+          return null;
+        }
         const isValid = await user.matchPassword(credentials.password);
         if (!isValid) return null;
         return {
@@ -30,6 +36,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           email: user.email,
           name: user.name,
           role: normalizeUserRole(user.role),
+          tokenVersion: user.tokenVersion ?? 0,
         };
       },
     }),

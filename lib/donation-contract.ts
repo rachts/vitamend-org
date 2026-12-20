@@ -27,6 +27,14 @@ export function parseDonationExpiry(value: string): Date | null {
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value.slice(0, 10) ? date : null;
 }
 
+export const MIN_SHELF_LIFE_DAYS = 60;
+
+export function hasMinimumShelfLife(value: string, now = new Date()): boolean {
+  const expiry = parseDonationExpiry(value);
+  if (!expiry) return false;
+  return expiry.getTime() - now.getTime() >= MIN_SHELF_LIFE_DAYS * 86_400_000;
+}
+
 export const donationSchema = z.object({
   medicineName: z.string().trim().min(1).max(200),
   genericName: z.string().max(200).optional(),
@@ -35,7 +43,9 @@ export const donationSchema = z.object({
   batchNumber: z.string().max(50).optional(),
   manufacturer: z.string().max(200).optional(),
   quantity: z.coerce.number().int().min(1).max(1000),
-  expiryDate: z.string().refine((value) => parseDonationExpiry(value) !== null, "Enter a valid MM/YYYY or ISO expiry date"),
+  expiryDate: z.string()
+    .refine((value) => parseDonationExpiry(value) !== null, "Enter a valid MM/YYYY or ISO expiry date")
+    .refine((v) => hasMinimumShelfLife(v), "Medicines need at least 60 days of remaining shelf life"),
   category: z.string().max(100).optional(),
   condition: z.enum(["Unopened/Sealed", "Opened but unused", "Partially used"]).optional(),
   notes: z.string().max(2000).optional(),

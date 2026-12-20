@@ -5,6 +5,8 @@ import connectMongoose from "@/lib/db";
 import { Package } from "lucide-react";
 import { revalidatePath } from "next/cache";
 
+export const dynamic = "force-dynamic";
+
 interface DistributionItem {
   _id: { toString: () => string };
   inventoryId?: {

@@ -18,6 +18,7 @@ export interface IMedicine extends Document {
   donorAddress?: string;
   expiryLabel?: string;
   packagingEvidence?: { data: string; mimeType: string }[];
+  evidenceExpiresAt?: Date;
   quantity: number;
   expiryDate: Date;
   images: string[];
@@ -34,6 +35,7 @@ export interface IMedicine extends Document {
   };
   reviewNotes?: string;
   reviewedBy?: string;
+  isDemo?: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -55,6 +57,7 @@ const MedicineSchema = new Schema<IMedicine>(
     donorAddress: { type: String },
     expiryLabel: { type: String },
     packagingEvidence: { type: [{ data: String, mimeType: String }], select: false },
+    evidenceExpiresAt: { type: Date, index: true },
     quantity: { type: Number, required: true, min: 1 },
     expiryDate: { type: Date, required: true },
     images: [{ type: String }],
@@ -71,11 +74,13 @@ const MedicineSchema = new Schema<IMedicine>(
     },
     reviewNotes: { type: String },
     reviewedBy: { type: String },
+    isDemo: { type: Boolean, default: false, index: true },
   },
   { timestamps: true }
 );
 
 MedicineSchema.index({ donorId: 1, status: 1 });
 MedicineSchema.index({ status: 1, createdAt: -1 });
+MedicineSchema.index({ batchNumber: 1, createdAt: -1 });
 
 export const Medicine = (mongoose.models.Medicine as Model<IMedicine>) || mongoose.model<IMedicine>("Medicine", MedicineSchema);
