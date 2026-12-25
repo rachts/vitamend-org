@@ -9,6 +9,47 @@ const incrementWindow = `
   return count
 `;
 
+function parseRedisCount(result: unknown): number | null {
+  if (typeof result !== "number" && (typeof result !== "string" || !/^\d+$/.test(result.trim()))) {
+    return null;
+  }
+  const count = Number(result);
+  return Number.isSafeInteger(count) && count >= 1 ? count : null;
+}
+
+function logRateLimitFailure(
+  reason: "missing_env" | "bad_response" | "redis_error",
+  meta?: { err?: unknown; resultType?: string }
+) {
+  if (reason === "bad_response") {
+    console.error("[rate-limit] fail-closed", { reason, resultType: meta?.resultType });
+    return;
+  }
+  const err = meta?.err;
+  const cause =
+    err && typeof err === "object" && "cause" in err
+      ? (err as { cause?: { code?: unknown } }).cause
+      : undefined;
+  let upstashError: string | undefined;
+  if (err instanceof Error && err.name === "UpstashError") {
+    let sanitized = err.message.split(", command was:")[0] ?? "";
+    const url = process.env.UPSTASH_REDIS_REST_URL;
+    const token = process.env.UPSTASH_REDIS_REST_TOKEN;
+    if (token) sanitized = sanitized.replaceAll(token, "[REDACTED]");
+    if (url) sanitized = sanitized.replaceAll(url, "[REDACTED_URL]");
+    upstashError = sanitized.slice(0, 120);
+  }
+  const detail =
+    err instanceof Error
+      ? {
+          name: err.name,
+          code: typeof cause?.code === "string" ? cause.code : undefined,
+          ...(upstashError ? { upstashError } : {}),
+        }
+      : undefined;
+  console.error("[rate-limit] fail-closed", { reason, ...(detail ?? {}) });
+}
+
 export interface RateLimitResult {
   success: boolean;
   allowed: boolean;
@@ -42,7 +83,10 @@ export async function checkQuotaRateLimit(
   const configured = process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN;
   let count: number;
   if (!configured) {
-    if (process.env.NODE_ENV === "production") return denied;
+    if (process.env.NODE_ENV === "production") {
+      logRateLimitFailure("missing_env");
+      return denied;
+    }
     for (const [entryKey, entry] of localWindows) {
       if (entry.reset <= now) localWindows.delete(entryKey);
     }
@@ -55,9 +99,14 @@ export async function checkQuotaRateLimit(
         token: process.env.UPSTASH_REDIS_REST_TOKEN!,
       });
       const result = await redis.eval(incrementWindow, [key], [windowSeconds]);
-      if (typeof result !== "number" || !Number.isSafeInteger(result) || result < 1) return denied;
-      count = result;
-    } catch {
+      const parsed = parseRedisCount(result);
+      if (parsed === null) {
+        logRateLimitFailure("bad_response", { resultType: typeof result });
+        return denied;
+      }
+      count = parsed;
+    } catch (err) {
+      logRateLimitFailure("redis_error", { err });
       return denied;
     }
   }
@@ -79,7 +128,10 @@ export async function checkRateLimit(req: Request, capacity = 100, _legacyRefill
   const configured = process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN;
   let count: number;
   if (!configured) {
-    if (process.env.NODE_ENV === "production") return denied;
+    if (process.env.NODE_ENV === "production") {
+      logRateLimitFailure("missing_env");
+      return denied;
+    }
     for (const [entryKey, entry] of localWindows) {
       if (entry.reset <= now) localWindows.delete(entryKey);
     }
@@ -92,10 +144,15 @@ export async function checkRateLimit(req: Request, capacity = 100, _legacyRefill
         token: process.env.UPSTASH_REDIS_REST_TOKEN!,
       });
       const result = await redis.eval(incrementWindow, [key], [Math.ceil((reset - now) / 1000)]);
-      if (typeof result !== "number" || !Number.isSafeInteger(result) || result < 1) return denied;
-      count = result;
-    } catch {
+      const parsed = parseRedisCount(result);
+      if (parsed === null) {
+        logRateLimitFailure("bad_response", { resultType: typeof result });
+        return denied;
+      }
+      count = parsed;
+    } catch (err) {
       // Configured storage failure is never permission to bypass the limit.
+      logRateLimitFailure("redis_error", { err });
       return denied;
     }
   }

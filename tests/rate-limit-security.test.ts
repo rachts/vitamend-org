@@ -62,19 +62,100 @@ describe("fixed-window rate limiting", () => {
     expect(mocks.eval.mock.calls[1][2]).toEqual([30]);
   });
 
-  it("fails closed on configured Redis outages and malformed responses", async () => {
+  it("accepts positive integer numbers and numeric strings from Redis eval", async () => {
     vi.stubEnv("NODE_ENV", "production");
     vi.stubEnv("UPSTASH_REDIS_REST_URL", "https://redis.example");
     vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "test-token");
-    const { checkRateLimit } = await import("@/lib/rate-limit");
-    mocks.eval.mockRejectedValueOnce(new Error("unavailable"));
-    expect((await checkRateLimit(request())).allowed).toBe(false);
-    for (const value of [null, "1", {}, NaN, -1]) {
-      mocks.eval.mockResolvedValueOnce(value);
+    const { checkRateLimit, checkQuotaRateLimit } = await import("@/lib/rate-limit");
+
+    mocks.eval.mockResolvedValueOnce(1);
+    expect(await checkRateLimit(request(), 5)).toMatchObject({ allowed: true, remaining: 4 });
+    mocks.eval.mockResolvedValueOnce("1");
+    expect(await checkRateLimit(request(), 5)).toMatchObject({ allowed: true, remaining: 4 });
+    mocks.eval.mockResolvedValueOnce(" 3 ");
+    expect(await checkRateLimit(request(), 5)).toMatchObject({ allowed: true, remaining: 2 });
+    mocks.eval.mockResolvedValueOnce("6");
+    expect(await checkRateLimit(request(), 5)).toMatchObject({ allowed: false, remaining: 0 });
+
+    mocks.eval.mockResolvedValueOnce(2);
+    expect(await checkQuotaRateLimit("ocr:global:2026-12-25", 5, 86400)).toMatchObject({ allowed: true, remaining: 3 });
+    mocks.eval.mockResolvedValueOnce("4");
+    expect(await checkQuotaRateLimit("ocr:global:2026-12-25", 5, 86400)).toMatchObject({ allowed: true, remaining: 1 });
+    mocks.eval.mockResolvedValueOnce(" 6 ");
+    expect(await checkQuotaRateLimit("ocr:global:2026-12-25", 5, 86400)).toMatchObject({ allowed: false, remaining: 0 });
+  });
+
+  it("fails closed on configured Redis outages and malformed responses without logging secrets", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    const secretUrl = "https://redis.example";
+    const secretToken = "super-secret-upstash-token";
+    vi.stubEnv("UPSTASH_REDIS_REST_URL", secretUrl);
+    vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", secretToken);
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const { checkRateLimit, checkQuotaRateLimit } = await import("@/lib/rate-limit");
+
+      const upstashErr = new Error(`NOPERM denied for ${secretToken} at ${secretUrl}, command was: ["eval","script","1","secret-key"]`);
+      upstashErr.name = "UpstashError";
+      mocks.eval.mockRejectedValueOnce(upstashErr);
       expect((await checkRateLimit(request())).allowed).toBe(false);
+      expect(errorSpy).toHaveBeenLastCalledWith("[rate-limit] fail-closed", {
+        reason: "redis_error",
+        name: "UpstashError",
+        code: undefined,
+        upstashError: "NOPERM denied for [REDACTED] at [REDACTED_URL]",
+      });
+
+      const invalidValues = [
+        null, undefined, "", "   ", "0", "-1", "1.5", "abc", "1e2", "0x1",
+        "9007199254740993", true, false, [1], {}, NaN, Infinity, -1, 0, 1.5,
+      ];
+      for (const value of invalidValues) {
+        mocks.eval.mockResolvedValueOnce(value);
+        expect((await checkRateLimit(request())).allowed).toBe(false);
+        expect(errorSpy).toHaveBeenLastCalledWith("[rate-limit] fail-closed", {
+          reason: "bad_response",
+          resultType: typeof value,
+        });
+      }
+
+      mocks.eval.mockResolvedValueOnce(6);
+      expect((await checkRateLimit(request(), 5)).allowed).toBe(false);
+
+      mocks.eval.mockRejectedValueOnce(new Error("unavailable"));
+      expect((await checkQuotaRateLimit("ocr:anon:203.0.113.1:100", 5, 3600)).allowed).toBe(false);
+      expect(errorSpy).toHaveBeenLastCalledWith("[rate-limit] fail-closed", {
+        reason: "redis_error",
+        name: "Error",
+        code: undefined,
+      });
+
+      for (const value of [null, "", "0", "-1", "1.5", "abc", true, [1], {}, NaN]) {
+        mocks.eval.mockResolvedValueOnce(value);
+        expect((await checkQuotaRateLimit("ocr:anon:203.0.113.1:100", 5, 3600)).allowed).toBe(false);
+      }
+
+      const serializedLogs = JSON.stringify(errorSpy.mock.calls);
+      expect(serializedLogs).not.toContain(secretToken);
+      expect(serializedLogs).not.toContain(secretUrl);
+      expect(serializedLogs).not.toContain("secret-key");
+    } finally {
+      errorSpy.mockRestore();
     }
-    mocks.eval.mockResolvedValueOnce(6);
-    expect((await checkRateLimit(request(), 5)).allowed).toBe(false);
+  });
+
+  it("logs missing_env without secrets when unconfigured in production", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const { checkRateLimit, checkQuotaRateLimit } = await import("@/lib/rate-limit");
+      expect((await checkRateLimit(request())).allowed).toBe(false);
+      expect(errorSpy).toHaveBeenLastCalledWith("[rate-limit] fail-closed", { reason: "missing_env" });
+      expect((await checkQuotaRateLimit("ocr:global:2026-12-25", 500, 86400)).allowed).toBe(false);
+      expect(errorSpy).toHaveBeenLastCalledWith("[rate-limit] fail-closed", { reason: "missing_env" });
+    } finally {
+      errorSpy.mockRestore();
+    }
   });
 
   it("prevents rate-limit bypass via x-forwarded-for header rotation", async () => {
